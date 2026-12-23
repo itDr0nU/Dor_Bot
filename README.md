@@ -56,7 +56,17 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Install ADB and scrcpy separately and ensure they are available in the system PATH, or place the required executables in the expected local tools directory.
+Install Android Platform Tools (ADB) and scrcpy separately.
+
+Add both `adb.exe` and `scrcpy.exe` to the system PATH.
+
+Some auxiliary scripts also support a local installation at
+`tools/scrcpy-win64-v4.1/`, but the standard scrcpy launcher
+requires scrcpy to be available in PATH.
+
+Telegram notifications use Windows `curl.exe` and read
+credentials directly from the project's `.env` file.
+No additional dotenv package is required.
 
 ## Configuration
 
@@ -108,9 +118,18 @@ Use `Ctrl+C` to stop continuous monitoring.
 
 ## Project Status
 
-Dor_Bot is under development and preparing for its first public release.
+## Project Status
 
-Core scheduling navigation, monitoring, and booking functionality have been tested. Additional reliability testing and documentation are in progress.
+**Version:** 1.0.0
+
+Dor_Bot is a completed personal programming portfolio project.
+
+Core functionality includes Android UI navigation, shift monitoring,
+visual and XML-based state detection, automated booking attempts,
+Telegram notifications, and error recovery.
+
+The project has been tested in its original development environment.
+Compatibility with other devices and configurations is not guaranteed.
 
 ## Disclaimer
 
@@ -120,4 +139,9 @@ Users are responsible for complying with applicable service terms and protecting
 
 ## License
 
-To be determined before the first public release.
+Copyright (c) 2026 itDr0nU. All rights reserved.
+
+This repository is published for portfolio and code review purposes.
+
+No permission is granted to use, modify, or redistribute
+the source code without prior authorization.

@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-# Корень проекта D:\Projects\Dor_Bot
+# Корень проекта (определяется относительно расположения файла)
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 # Добавляем src, чтобы можно было импортировать функции Dor_Bot.
