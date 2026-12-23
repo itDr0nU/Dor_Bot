@@ -118,8 +118,6 @@ Use `Ctrl+C` to stop continuous monitoring.
 
 ## Project Status
 
-## Project Status
-
 **Version:** 1.0.0
 
 Dor_Bot is a completed personal programming portfolio project.
