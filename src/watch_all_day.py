@@ -1,7 +1,10 @@
 import time
+import re
+import xml.etree.ElementTree as ET
 import mss
 from datetime import date, timedelta
 from date_verify import verify_selected_date_visual
+from telegram_notify import notify_telegram
 
 from booking_flow import (
     book_all_work_slots,
@@ -161,6 +164,72 @@ def main():
     scheduled_button = find_clickable_by_text(
         "Scheduled"
     )
+
+    # Если запущены с главного экрана Dash,
+    # переходим в Schedule через кнопку календаря.
+    if scheduled_button is None:
+        root = ET.parse(dump_ui()).getroot()
+
+        dash_screen = any(
+            node.get("resource-id") == "offline_screen"
+            for node in root.iter()
+        )
+
+        if dash_screen:
+            dash_button = next(
+                (
+                    node for node in root.iter()
+                    if node.get("resource-id") == "offline_view_primary_action"
+                    and node.get("clickable") == "true"
+                    and node.get("enabled") == "true"
+                ),
+                None,
+            )
+
+            if dash_button is not None:
+                print("[DASH NOW DETECTED] Кнопка Dash доступна.")
+                notify_telegram(
+                    "🚨 Dor_Bot: DASH NOW!\n"
+                    "📍 Staten Island\n"
+                    "✅ Кнопка Dash доступна.\n"
+                    "🔒 Автоматический запуск смены выключен."
+                )
+            calendar_button = next(
+                (
+                    node for node in root.iter()
+                    if node.get("resource-id")
+                    == "offline_view_secondary_action"
+                    and node.get("clickable") == "true"
+                    and node.get("enabled") == "true"
+                ),
+                None,
+            )
+
+            if calendar_button is not None:
+                coords = re.findall(
+                    r"\d+",
+                    calendar_button.get("bounds", "")
+                )
+
+                if len(coords) == 4:
+                    x1, y1, x2, y2 = map(int, coords)
+                    x = (x1 + x2) // 2
+                    y = (y1 + y2) // 2
+
+                    print("[STARTUP DASH] Открываем Schedule.")
+                    run_adb(
+                        "shell", "input", "tap",
+                        str(x), str(y)
+                    )
+
+                    for attempt in range(3):
+                        time.sleep(1)
+                        scheduled_button = find_clickable_by_text(
+                            "Scheduled"
+                        )
+                        if scheduled_button is not None:
+                            print("[STARTUP DASH OK] Schedule открыт.")
+                            break
 
     if scheduled_button is None:
         print(
@@ -1080,8 +1149,6 @@ def main():
             "[WATCH AVAILABLE STOPPED] "
             "Наблюдение остановлено."
         )
-
-        from telegram_notify import notify_telegram
 
         notify_telegram(
             "🔴 Dor_Bot остановлен.\n"
