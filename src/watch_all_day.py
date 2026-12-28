@@ -5,6 +5,9 @@ import mss
 from datetime import date, timedelta
 from date_verify import verify_selected_date_visual
 from telegram_notify import notify_telegram
+from pathlib import Path
+from datetime import datetime
+from mss.tools import to_png
 
 from booking_flow import (
     book_all_work_slots,
@@ -510,6 +513,8 @@ def main():
             print()
             print(
                 "[ALL DAY DATE] "
+                f"{time.strftime('%H:%M:%S')}."
+                f"{(time.time_ns() // 1_000_000) % 1000:03d} "
                 f"Проверяем {target_date}"
             )
 
@@ -750,7 +755,6 @@ def main():
 
             if (
                 not should_scan_xml
-                and ALL_DAY_OFFSETS == (0,)
                 and xml_skips_since_scan >= ALL_DAY_0_XML_FALLBACK_AFTER_SKIPS
             ):
                 should_scan_xml = True
@@ -1007,6 +1011,30 @@ def main():
                 )
 
             xml_path = dump_ui()
+            # Диагностический PNG для сопоставления с XML
+            diagnostic_dir = (
+                Path(__file__).resolve().parent.parent
+                / "data" / "diagnostics"
+            )
+            diagnostic_dir.mkdir(parents=True, exist_ok=True)
+
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            image_path = diagnostic_dir / f"available_{stamp}.png"
+
+            bgra = current_frame["bgra"]
+            rgb = bytearray(current_frame["width"] * current_frame["height"] * 3)
+            rgb[0::3] = bgra[2::4]
+            rgb[1::3] = bgra[1::4]
+            rgb[2::3] = bgra[0::4]
+
+            to_png(
+                bytes(rgb),
+                (current_frame["width"], current_frame["height"]),
+                output=str(image_path),
+            )
+
+            print(f"[FAST DIAGNOSTIC] {image_path.name}")
+
             xml_skips_since_scan = 0
 
             cycle_elapsed = (
