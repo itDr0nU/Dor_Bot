@@ -189,7 +189,15 @@ def main():
                 None,
             )
 
+            primary_label = ""
             if dash_button is not None:
+                primary_label = " ".join(
+                    (node.get("text") or "").strip()
+                    for node in dash_button.iter()
+                    if (node.get("text") or "").strip()
+                ).strip().lower()
+
+            if primary_label in ("dash", "dash now"):
                 print("[DASH NOW DETECTED] Кнопка Dash доступна.")
                 notify_telegram(
                     "🚨 Dor_Bot: DASH NOW!\n"
@@ -197,16 +205,20 @@ def main():
                     "✅ Кнопка Dash доступна.\n"
                     "🔒 Автоматический запуск смены выключен."
                 )
-            calendar_button = next(
-                (
-                    node for node in root.iter()
-                    if node.get("resource-id")
-                    == "offline_view_secondary_action"
-                    and node.get("clickable") == "true"
-                    and node.get("enabled") == "true"
-                ),
-                None,
-            )
+
+            if primary_label == "schedule":
+                calendar_button = dash_button
+                print("[STARTUP SCHEDULE] Основная кнопка Schedule найдена.")
+            else:
+                calendar_button = next(
+                    (
+                        node for node in root.iter()
+                        if node.get("resource-id") == "offline_view_secondary_action"
+                        and node.get("clickable") == "true"
+                        and node.get("enabled") == "true"
+                    ),
+                    None,
+                )
 
             if calendar_button is not None:
                 coords = re.findall(
