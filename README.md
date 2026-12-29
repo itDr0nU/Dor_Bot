@@ -16,6 +16,11 @@ The project combines Python, Android Debug Bridge (ADB), scrcpy, XML-based UI in
 - Attempt shift booking and verify the result in Scheduled.
 - Receive Telegram notifications.
 - Run in monitoring-only mode without booking.
+- Detect Dash Now availability on the startup screen and send a Telegram notification.
+- Navigate automatically from the main Dash screen to Schedule.
+- Perform periodic fallback XML checks in both monitoring modes.
+- Record timestamped monitoring cycles.
+- Save diagnostic PNG screenshots during XML-based monitoring checks.
 
 ## Monitoring Modes
 
@@ -26,6 +31,10 @@ Monitors shifts available for the current day. Supports continuous operation and
 **FAST DROP**
 
 Monitors shifts for the date three days ahead (+3), using fast calendar navigation and visual change detection.
+
+A periodic fallback XML check is performed after 10 consecutive skipped XML scans, even when no visual changes are detected.
+
+Monitoring cycles include timestamps for comparison with external screen recordings.
 
 Both modes are selectable through an interactive command-line menu.
 
@@ -56,13 +65,20 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
-Install Android Platform Tools (ADB) and scrcpy separately.
+Install Android Platform Tools (ADB) and scrcpy.
 
-Add both `adb.exe` and `scrcpy.exe` to the system PATH.
+Dor_Bot supports a local scrcpy installation in
+`tools/scrcpy-win64-v4.1/`.
 
-Some auxiliary scripts also support a local installation at
-`tools/scrcpy-win64-v4.1/`, but the standard scrcpy launcher
-requires scrcpy to be available in PATH.
+If `scrcpy-noconsole.vbs` exists in that directory,
+`start_scrcpy.py` launches scrcpy through Windows Script Host.
+
+Otherwise, scrcpy must be available in the system PATH.
+
+ADB is automatically located in `tools/scrcpy-win64-v4.1/`.
+If it is not found there, Dor_Bot searches for `adb` in the system PATH.
+
+Adding ADB to PATH is not required when using the local installation.
 
 Telegram notifications use Windows `curl.exe` and read
 credentials directly from the project's `.env` file.
@@ -89,7 +105,11 @@ Start scrcpy:
 python .\src\start_scrcpy.py
 ```
 
-Open the Dasher application's Schedule screen and select the desired delivery zone manually.
+Open the DoorDash Dasher application and manually select the desired delivery zone.
+
+Dor_Bot can automatically navigate from the main Dash screen to Schedule when the calendar button is available.
+
+If an active Dash button is detected during startup, Dor_Bot sends a Telegram notification without starting a delivery session.
 
 Start Dor_Bot:
 
@@ -115,6 +135,9 @@ Use `Ctrl+C` to stop continuous monitoring.
 - Android application or server changes may affect reliability.
 - Not all recovery scenarios have been validated.
 - The Windows-specific scrcpy positioning scripts require additional configuration on other machines.
+- Dash Now detection and notifications are currently performed during startup, not continuously while monitoring Schedule.
+- Automatic starting of a Dash Now delivery session is not implemented.
+- Diagnostic PNG screenshots are stored locally in `data/diagnostics/` and excluded from Git.
 
 ## Project Status
 

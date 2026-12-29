@@ -32,3 +32,6 @@ Thumbs.db
 # External Android tools
 /tools/platform-tools/
 /tools/scrcpy-win64-v4.1/
+
+# Local UI research captures
+/dash_now.xml
