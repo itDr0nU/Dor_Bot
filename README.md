@@ -24,19 +24,45 @@ The project combines Python, Android Debug Bridge (ADB), scrcpy, XML-based UI in
 
 ## Monitoring Modes
 
-**ALL DAY 0**
+Dor_Bot provides three monitoring modes, selectable through an interactive command-line menu.
 
-Monitors shifts available for the current day. Supports continuous operation and periodic XML verification when the screen remains visually unchanged.
+### TODAY
 
-**FAST DROP**
+Monitors available shifts for the current day.
 
-Monitors shifts for the date three days ahead (+3), using fast calendar navigation and visual change detection.
+### FAST DROP
 
-A periodic fallback XML check is performed after 10 consecutive skipped XML scans, even when no visual changes are detected.
+Monitors the date three days ahead (+3), using fast calendar navigation and visual change detection.
 
-Monitoring cycles include timestamps for comparison with external screen recordings.
+### MULTI DAY
 
-Both modes are selectable through an interactive command-line menu.
+Monitors three consecutive dates: today, tomorrow, and the day after tomorrow (0–2). Each date is checked during every monitoring round.
+
+### Monitoring Features
+
+- Continuous monitoring or a limited 15-round test mode.
+- Fast calendar navigation and visual change detection.
+- Periodic Android UI XML fallback after 10 skipped XML scans.
+- Timestamped monitoring cycles.
+- Local diagnostic screenshots for troubleshooting.
+
+## Work Schedule Preferences
+
+Dor_Bot provides three selectable work periods:
+
+| Mode | Allowed time window |
+|---|---|
+| **DAY** (default) | 12:00 PM – 12:00 AM (next day) |
+| **NIGHT** | 12:00 AM – 12:00 PM |
+| **ANY TIME** | 12:00 AM – 12:00 AM (next day) |
+
+Available shifts must fit entirely within the selected time window. Dor_Bot does not shorten or split shifts to fit the window.
+
+Shifts overlapping already scheduled bookings are excluded. Eligible shifts are prioritized by duration (longest first), then by earliest start time.
+
+The selected work period is used for both monitoring and booking. Automatic booking is optional and requires explicit confirmation in the command-line menu.
+
+**Note:** Work periods are currently predefined in the application; they are selectable at startup but are not custom time ranges.
 
 ## Requirements
 
@@ -95,6 +121,7 @@ TELEGRAM_CHAT_ID=your_chat_id_here
 
 Never commit the real `.env` file.
 
+
 ## Usage
 
 Connect an Android device with USB debugging enabled.
@@ -107,9 +134,9 @@ python .\src\start_scrcpy.py
 
 Open the DoorDash Dasher application and manually select the desired delivery zone.
 
-Dor_Bot can automatically navigate from the main Dash screen to Schedule when the calendar button is available.
+Dor_Bot automatically detects the main Dasher screen and can open Schedule using the appropriate navigation button.
 
-If an active Dash button is detected during startup, Dor_Bot sends a Telegram notification without starting a delivery session.
+If a Dash button is available at startup, Dor_Bot sends a Telegram notification without starting a delivery session.
 
 Start Dor_Bot:
 
@@ -117,15 +144,47 @@ Start Dor_Bot:
 python .\src\watch_all_day.py
 ```
 
-The startup menu allows selection of:
+### Startup Menu
 
-- ALL DAY 0 or FAST DROP
-- Monitoring-only or booking mode
-- Limited test or continuous execution
+The interactive menu provides four settings:
 
-Booking is disabled by default and requires explicit confirmation.
+**1. Monitoring Mode**
 
-Use `Ctrl+C` to stop continuous monitoring.
+- `1 — TODAY`: Monitor the current day.
+- `2 — FAST DROP`: Monitor the date three days ahead.
+- `3 — MULTI DAY`: Monitor today, tomorrow, and the day after tomorrow.
+
+**2. Booking Action**
+
+- `1 — Monitor Only`: Detect shifts without booking.
+- `2 — Book Shifts`: Attempt to book eligible shifts.
+
+**3. Work Schedule**
+
+- `1 — DAY`: 12:00 PM to 12:00 AM.
+- `2 — NIGHT`: 12:00 AM to 12:00 PM.
+- `3 — ANY TIME`: All hours of the selected day.
+
+**4. Execution Duration**
+
+- `1 — Test`: Run up to 15 monitoring rounds.
+- `2 — Continuous`: Run until manually stopped.
+
+### Example
+
+To monitor three consecutive days, including overnight shifts, without booking:
+
+```text
+Monitoring Mode: 3
+Booking Action: 1
+Work Schedule: 3
+Execution Duration: 1
+```
+
+Booking is disabled by default and requires explicit confirmation by entering `BOOK` when enabled.
+
+Use `Ctrl+C` to stop monitoring.
+
 
 ## Current Limitations
 
