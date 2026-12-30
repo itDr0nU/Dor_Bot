@@ -27,7 +27,7 @@ def capture_screen():
 
     if window is None:
         raise RuntimeError(
-            "Рабочее окно scrcpy не найдено."
+            "Active scrcpy window not found."
         )
 
     hwnd, _ = window

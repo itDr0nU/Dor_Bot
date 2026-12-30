@@ -10,7 +10,7 @@ windows = find_scrcpy_windows()
 
 
 if not windows:
-    print("[NOT FOUND] Рабочее окно scrcpy не найдено.")
+    print("[NOT FOUND] Active scrcpy window not found.")
 
 else:
     for hwnd, title in windows:

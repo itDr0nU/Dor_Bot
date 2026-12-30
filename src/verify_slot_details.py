@@ -1,4 +1,3 @@
-
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
@@ -63,7 +62,7 @@ def verify_slot_details_xml(slot, xml_path=None):
     if state != STATE_SCHEDULE_SLOT_DETAILS:
         print(
             "[SLOT VERIFY BLOCKED] "
-            f"Неверный экран: {state}"
+            f"Incorrect screen: {state}"
         )
         return False
 

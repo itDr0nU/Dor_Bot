@@ -18,10 +18,10 @@ def current_time():
 def main():
     print("[STARTED] Dor_Bot state watcher")
     print(
-        f"Проверка каждые {POLL_INTERVAL} сек., "
-        f"подтверждение = {CONFIRM_COUNT} чтения подряд."
+        f"Checking every {POLL_INTERVAL} sec, "
+        f"confirmation = {CONFIRM_COUNT} consecutive readings."
     )
-    print("Для остановки нажми Ctrl+C.")
+    print("Press Ctrl+C to stop.")
     print()
 
     # Last confirmed state.
@@ -65,7 +65,7 @@ def main():
                     if confirmed_state == "unknown":
                         print(
                             f"[{current_time()}] "
-                            "Обнаружено неизвестное состояние."
+                            "Unknown state detected."
                         )
 
                         save_unknown_state()
@@ -86,7 +86,7 @@ def main():
 
     except KeyboardInterrupt:
         print()
-        print("[STOPPED] Наблюдение остановлено.")
+        print("[STOPPED] State observation stopped.")
 
 
 if __name__ == "__main__":

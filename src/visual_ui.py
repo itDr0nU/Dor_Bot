@@ -78,7 +78,7 @@ def get_phone_size():
 
     if not matches:
         raise RuntimeError(
-            "Не удалось определить размер экрана Android."
+            "Unable to determine Android screen size."
         )
 
     width, height = matches[-1]
@@ -254,7 +254,7 @@ def capture_available_frame(
     if capture_area is None:
         print(
             "[FAST FRAME] "
-            "Окно scrcpy не найдено."
+            "scrcpy window not found."
         )
         return None
 
@@ -288,7 +288,7 @@ def capture_available_frame(
         print(
             "[FAST FRAME] "
             f"{frame['width']}x{frame['height']}, "
-            f"time={elapsed:.4f} сек."
+            f"time={elapsed:.4f} sec."
         )
 
     return frame
@@ -392,7 +392,7 @@ def wait_for_available_stable_frame(
         if elapsed >= timeout:
             print(
                 "[FAST STABLE TIMEOUT] "
-                f"{elapsed:.3f} сек."
+                f"{elapsed:.3f} sec."
             )
             return previous_frame
 
@@ -450,8 +450,8 @@ def wait_for_available_stable_frame(
 
                 print(
                     "[FAST STABLE] "
-                    f"Экран стабилен через "
-                    f"{elapsed:.3f} сек., "
+                    f"Screen stable after "
+                    f"{elapsed:.3f} sec., "
                     f"diff={confirm_diff:.6f}"
                 )
 
@@ -459,7 +459,7 @@ def wait_for_available_stable_frame(
 
             print(
                 "[FAST STABLE RETRY] "
-                f"После подтверждения экран изменился: "
+                f"Screen changed after confirmation: "
                 f"diff={confirm_diff:.6f}"
             )
 
@@ -525,7 +525,7 @@ def measure_available_visual():
     if capture_area is None:
         print(
             "[VISUAL AVAILABLE] "
-            "Окно scrcpy не найдено."
+            "scrcpy window not found."
         )
         return None
 
@@ -548,7 +548,7 @@ def measure_available_visual():
     print(
         "[VISUAL AVAILABLE] "
         f"Dark ratio={ratio:.4f}, "
-        f"time={elapsed:.4f} сек."
+        f"time={elapsed:.4f} sec."
     )
 
     return ratio
@@ -614,7 +614,7 @@ def wait_for_save_dash_visual(
     if capture_area is None:
         print(
             "[VISUAL SAVE] "
-            "Окно scrcpy не найдено."
+            "scrcpy window not found."
         )
         return None
 
@@ -635,8 +635,8 @@ def wait_for_save_dash_visual(
             if elapsed >= timeout:
                 print(
                     "[VISUAL SAVE TIMEOUT] "
-                    f"Save Dash не обнаружена "
-                    f"за {timeout:.2f} сек."
+                    f"Save Dash not detected "
+                    f"within {timeout:.2f} sec."
                 )
 
                 return None
@@ -672,8 +672,8 @@ def wait_for_save_dash_visual(
 
                 print(
                     "[VISUAL SAVE OK] "
-                    f"Save Dash обнаружена "
-                    f"за {elapsed:.3f} сек. "
+                    f"Save Dash detected "
+                    f"after {elapsed:.3f} sec. "
                     f"Peak={peak_ratio:.3f}"
                 )
 
@@ -695,7 +695,7 @@ def is_slot_details_visual():
     window = find_scrcpy_window()
 
     if window is None:
-        print("[SLOT VISUAL] scrcpy не найден.")
+        print("[SLOT VISUAL] scrcpy not found.")
         return False
 
     hwnd, _ = window

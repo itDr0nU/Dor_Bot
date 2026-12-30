@@ -82,7 +82,7 @@ def book_available_slot(
 
     print(
         "[BOOKING FLOW] "
-        "Запуск полного сценария."
+        "Starting the full booking flow."
     )
 
     state = get_current_state()
@@ -90,9 +90,9 @@ def book_available_slot(
     if state != STATE_SCHEDULE_AVAILABLE_SLOTS:
         print(
             "[BOOKING FLOW BLOCKED] "
-            f"Ожидалось состояние "
+            f"Expected state "
             f"{STATE_SCHEDULE_AVAILABLE_SLOTS}, "
-            f"получено: {state}"
+            f"received: {state}"
         )
         return False
 
@@ -103,13 +103,13 @@ def book_available_slot(
     if slot is None:
         print(
             "[BOOKING FLOW ERROR] "
-            "Не удалось открыть доступную смену."
+            "Failed to open an available shift."
         )
         return False
 
     print(
         "[BOOKING FLOW] "
-        f"Открыта смена: {slot['text']}"
+        f"Opened shift: {slot['text']}"
     )
 
     result = book_current_slot(
@@ -123,20 +123,20 @@ def book_available_slot(
     if not result:
         print(
             "[BOOKING FLOW ERROR] "
-            "Сценарий бронирования не завершён."
+            "Booking flow did not complete."
         )
         return False
 
     if perform_click:
         print(
             "[BOOKING FLOW OK] "
-            "Смена успешно забронирована."
+            "Shift booked successfully."
         )
     else:
         print(
             "[BOOKING FLOW READY] "
-            "Полный dry-run успешно завершён. "
-            "Save Dash не нажат."
+            "Full dry-run completed successfully. "
+            "Save Dash was not pressed."
         )
 
     return True
@@ -159,7 +159,7 @@ def book_best_available_slot(
 
     print(
         "[AUTO BOOK] "
-        f"Ищем лучшую смену на {target_date}."
+        f"Searching for the best shift on {target_date}."
     )
 
     state = get_current_state()
@@ -167,9 +167,9 @@ def book_best_available_slot(
     if state != STATE_SCHEDULE_AVAILABLE_SLOTS:
         print(
             "[AUTO BOOK BLOCKED] "
-            f"Ожидалось состояние "
+            f"Expected state "
             f"{STATE_SCHEDULE_AVAILABLE_SLOTS}, "
-            f"получено: {state}"
+            f"received: {state}"
         )
         return False
 
@@ -184,7 +184,7 @@ def book_best_available_slot(
     if not slots:
         print(
             "[AUTO BOOK] "
-            "Доступных смен не найдено."
+            "No available shifts found."
         )
         return False
 
@@ -200,7 +200,7 @@ def book_best_available_slot(
     if best is None:
         print(
             "[AUTO BOOK] "
-            "Подходящей смены не найдено."
+            "No suitable shift found."
         )
         return False
 
@@ -208,7 +208,7 @@ def book_best_available_slot(
     booking_end = best["booking_end"]
 
     print(
-        "[AUTO BOOK] Выбран интервал: "
+        "[AUTO BOOK] Selected interval: "
         f"{booking_start} -> {booking_end}"
     )
 
@@ -217,7 +217,7 @@ def book_best_available_slot(
     if not open_slot(best["slot"]):
         print(
             "[AUTO BOOK ERROR] "
-            "Не удалось открыть выбранную смену."
+            "Failed to open the selected shift."
         )
         return False
 
@@ -233,7 +233,7 @@ def book_best_available_slot(
     )
 
     print(
-        "[AUTO BOOK] Передаём в форму:"
+        "[AUTO BOOK] Sending to the form:"
     )
     print(
         f"[AUTO BOOK] Start: "
@@ -255,20 +255,20 @@ def book_best_available_slot(
     if not result:
         print(
             "[AUTO BOOK ERROR] "
-            "Бронирование не завершено."
+            "Booking did not complete."
         )
         return False
 
     if perform_click:
         print(
             "[AUTO BOOK OK] "
-            "Смена успешно забронирована."
+            "Shift booked successfully."
         )
     else:
         print(
             "[AUTO BOOK READY] "
-            "Полный автоматический dry-run завершён. "
-            "Save Dash не нажат."
+            "Full automatic dry-run completed. "
+            "Save Dash was not pressed."
         )
 
     return True
@@ -295,13 +295,13 @@ def return_to_available(
     if button is None:
         print(
             "[RETURN AVAILABLE ERROR] "
-            "Вкладка Available не найдена."
+            "The Available tab was not found."
         )
         return False
 
     print(
         "[RETURN AVAILABLE] "
-        f"Найдена вкладка: {button['bounds']}"
+        f"Found tab: {button['bounds']}"
     )
 
     run_adb(
@@ -321,7 +321,7 @@ def return_to_available(
         state = get_current_state()
 
         print(
-            f"[RETURN AVAILABLE] Проверка "
+            f"[RETURN AVAILABLE] Check "
             f"{attempt}/{max_attempts}: {state}"
         )
 
@@ -331,13 +331,13 @@ def return_to_available(
         ):
             print(
                 "[RETURN AVAILABLE OK] "
-                "Вкладка Available открыта."
+                "The Available tab is open."
             )
             return True
 
     print(
         "[RETURN AVAILABLE ERROR] "
-        "Не удалось подтвердить Available."
+        "Could not confirm Available."
     )
 
     return False
@@ -365,7 +365,7 @@ def ensure_available_screen(
     if state == STATE_SCHEDULE_ERROR_MODAL:
         print(
             "[ENSURE AVAILABLE] "
-            "Обнаружена ошибка Something went wrong."
+            "Detected error Something went wrong."
         )
 
         got_it_button = find_clickable_by_text(
@@ -375,7 +375,7 @@ def ensure_available_screen(
         if got_it_button is None:
             print(
                 "[ENSURE AVAILABLE ERROR] "
-                "Кнопка Got it не найдена."
+                "The Got it button was not found."
             )
             return False
 
@@ -389,7 +389,7 @@ def ensure_available_screen(
 
         print(
             "[ENSURE AVAILABLE] "
-            "Got it нажата."
+            "Got it was tapped."
         )
 
         time.sleep(0.2)
@@ -402,7 +402,7 @@ def ensure_available_screen(
 
         print(
             "[ENSURE AVAILABLE] "
-            f"После Got it: {state}"
+            f"After Got it: {state}"
         )
 
         # Sometimes DoorDash returns directly
@@ -413,7 +413,7 @@ def ensure_available_screen(
         ):
             print(
                 "[ENSURE AVAILABLE OK] "
-                "После ошибки Available уже открыт."
+                "After the error, Available is already open."
             )
             return True
 
@@ -430,7 +430,7 @@ def ensure_available_screen(
     if state == STATE_SCHEDULE_SLOT_DETAILS:
         print(
             "[ENSURE AVAILABLE] "
-            "Возвращаемся назад из формы смены."
+            "Returning from the shift form."
         )
 
         run_adb(
@@ -449,7 +449,7 @@ def ensure_available_screen(
             state = get_current_state()
 
             print(
-                f"[ENSURE AVAILABLE] Проверка "
+                f"[ENSURE AVAILABLE] Check "
                 f"{attempt}/{max_attempts}: {state}"
             )
 
@@ -459,14 +459,14 @@ def ensure_available_screen(
             ):
                 print(
                     "[ENSURE AVAILABLE OK] "
-                    "Экран Available восстановлен."
+                    "The Available screen was restored."
                 )
                 return True
 
     print(
         "[ENSURE AVAILABLE ERROR] "
-        f"Не удалось восстановить Available. "
-        f"Состояние: {state}"
+        f"Could not restore Available. "
+        f"State: {state}"
     )
 
     return False
@@ -491,7 +491,7 @@ def book_priority_work_slot_as_is(
 
     print(
         "[FAST BOOK] "
-        f"Ищем смену на {target_date}."
+        f"Searching for a shift on {target_date}."
     )
 
     state = get_current_state()
@@ -499,7 +499,7 @@ def book_priority_work_slot_as_is(
     if state != STATE_SCHEDULE_AVAILABLE_SLOTS:
         print(
             "[FAST BOOK BLOCKED] "
-            f"Неверное состояние: {state}"
+            f"Invalid state: {state}"
         )
         return False
 
@@ -517,7 +517,7 @@ def book_priority_work_slot_as_is(
     if not priority_slots:
         print(
             "[FAST BOOK] "
-            "Подходящих смен нет."
+            "No suitable shifts."
         )
         return False
 
@@ -530,15 +530,15 @@ def book_priority_work_slot_as_is(
     )
 
     print(
-        "[FAST BOOK] Берём первую: "
+        "[FAST BOOK] Using the first: "
         f"{slot['text']} "
-        f"({hours:.1f} ч.)"
+        f"({hours:.1f} hr.)"
     )
 
     if not open_slot(slot):
         print(
             "[FAST BOOK ERROR] "
-            "Не удалось открыть смену."
+            "Failed to open the shift."
         )
         return False
 
@@ -546,7 +546,7 @@ def book_priority_work_slot_as_is(
     if not verify_slot_details_xml(slot):
         print(
             "[FAST BOOK BLOCKED] "
-            "Дата или время смены не совпадают."
+            "The shift date or time does not match."
         )
         return False
 
@@ -555,20 +555,20 @@ def book_priority_work_slot_as_is(
     ):
         print(
             "[FAST BOOK ERROR] "
-            "Сохранение смены не завершено."
+            "Shift saving did not complete."
         )
         return False
 
     if perform_click:
         print(
             "[FAST BOOK OK] "
-            "Смена забронирована."
+            "Shift booked."
         )
     else:
         print(
             "[FAST BOOK READY] "
-            "Dry-run завершён. "
-            "Смена не забронирована."
+            "Dry-run completed. "
+            "The shift was not booked."
         )
 
     return True
@@ -603,7 +603,7 @@ def book_all_work_slots(
         occupied_slots = []
     print(
         "[BOOK ALL] "
-        f"Запуск на {target_date}."
+        f"Starting for {target_date}."
     )
 
     booked_count = 0
@@ -611,7 +611,7 @@ def book_all_work_slots(
 
     for cycle in range(1, max_cycles + 1):
         print(
-            f"[BOOK ALL] Цикл {cycle}/{max_cycles}"
+            f"[BOOK ALL] Cycle {cycle}/{max_cycles}"
         )
 
         # On the first cycle, the watcher may provide
@@ -621,7 +621,7 @@ def book_all_work_slots(
         if initial_slots is not None:
             print(
                 "[BOOK ALL FAST START] "
-                "Используем уже готовый scan от watcher."
+                "Using a fresh scan already prepared by the watcher."
             )
 
             slots = initial_slots
@@ -646,14 +646,14 @@ def book_all_work_slots(
             ):
                 print(
                     "[BOOK ALL] "
-                    f"Нужно восстановить Available. "
-                    f"Текущее состояние: {state}"
+                    f"Available needs to be restored. "
+                    f"Current state: {state}"
                 )
 
                 if not ensure_available_screen():
                     print(
                         "[BOOK ALL ERROR] "
-                        "Не удалось открыть Available."
+                        "Could not open Available."
                     )
                     return False
 
@@ -666,10 +666,10 @@ def book_all_work_slots(
             if state == STATE_SCHEDULE_AVAILABLE_EMPTY:
                 print(
                     "[BOOK ALL DONE] "
-                    "Available пуст."
+                    "Available is empty."
                 )
                 print(
-                    f"[BOOK ALL] Забронировано: "
+                    f"[BOOK ALL] Booked: "
                     f"{booked_count}"
                 )
                 return True
@@ -677,7 +677,7 @@ def book_all_work_slots(
             if state != STATE_SCHEDULE_AVAILABLE_SLOTS:
                 print(
                     "[BOOK ALL ERROR] "
-                    f"Неожиданное состояние: {state}"
+                    f"Unexpected state: {state}"
                 )
                 return False
 
@@ -709,7 +709,7 @@ def book_all_work_slots(
                 if already_failed:
                     print(
                         "[BOOK ALL FAILED SKIP] "
-                        f"Пропускаем после предыдущей ошибки: "
+                        f"Skipping after previous error: "
                         f"{candidate['text']}"
                     )
                     continue
@@ -727,10 +727,10 @@ def book_all_work_slots(
         if not priority_slots:
             print(
                 "[BOOK ALL DONE] "
-                "Подходящих смен больше нет."
+                "No more suitable shifts remain."
             )
             print(
-                f"[BOOK ALL] Забронировано: "
+                f"[BOOK ALL] Booked: "
                 f"{booked_count}"
             )
             return True
@@ -744,9 +744,9 @@ def book_all_work_slots(
         )
 
         print(
-            "[BOOK ALL] Следующая цель: "
+            "[BOOK ALL] Next target: "
             f"{slot['text']} "
-            f"({hours:.1f} ч.)"
+            f"({hours:.1f} hr.)"
         )
 
         # A competitor may have claimed this shift
@@ -757,8 +757,8 @@ def book_all_work_slots(
         ):
             print(
                 "[BOOK ALL RETRY] "
-                "Смена исчезла до открытия. "
-                "Делаем новый scan."
+                "The shift disappeared before it could be opened. "
+                "Performing a new scan."
             )
 
             time.sleep(0.2)
@@ -776,13 +776,13 @@ def book_all_work_slots(
             if not is_slot_details_visual():
                 print(
                     "[BOOK ALL VISUAL BLOCKED] "
-                    "Форма Slot Details не подтверждена."
+                    "The Slot Details form was not confirmed."
                 )
 
                 if not ensure_available_screen():
                     print(
                         "[BOOK ALL VISUAL ERROR] "
-                        "Не удалось вернуться в Available."
+                        "Could not return to Available."
                     )
 
                 return False
@@ -792,14 +792,14 @@ def book_all_work_slots(
             if not verify_slot_details_xml(slot):
                 print(
                     "[BOOK ALL VERIFY BLOCKED] "
-                    "Дата или время формы не совпадают "
-                    "с выбранной сменой."
+                    "The date or time does not match "
+                    "the selected shift."
                 )
 
                 if not ensure_available_screen():
                     print(
                         "[BOOK ALL VERIFY ERROR] "
-                        "Не удалось вернуться в Available."
+                        "Could not return to Available."
                     )
 
                 return False
@@ -811,15 +811,15 @@ def book_all_work_slots(
             if visual_save is not None:
                 print(
                     "[BOOK ALL VISUAL READY] "
-                    "Save Dash визуально обнаружена. "
-                    "Dry-run: кнопка НЕ нажата."
+                    "Save Dash was detected visually. "
+                    "Dry-run: the button was NOT pressed."
                 )
 
             else:
                 print(
                     "[BOOK ALL VISUAL FALLBACK] "
-                    "Visual detector не обнаружил Save Dash. "
-                    "Переходим на XML-проверку."
+                    "The visual detector did not find Save Dash. "
+                    "Falling back to XML verification."
                 )
 
                 if not save_current_slot_as_is(
@@ -827,14 +827,14 @@ def book_all_work_slots(
                 ):
                     print(
                         "[BOOK ALL ERROR] "
-                        "Dry-run не пройден."
+                        "Dry-run failed."
                     )
                     return False
 
             print(
                 "[BOOK ALL READY] "
-                "Dry-run первой приоритетной "
-                "смены успешен."
+                "Dry-run for the first-priority "
+                "shift succeeded."
             )
 
             # Return to Available.
@@ -850,7 +850,7 @@ def book_all_work_slots(
             if not ensure_available_screen():
                 print(
                     "[BOOK ALL DRY-RUN ERROR] "
-                    "Не удалось вернуться в Available."
+                    "Could not return to Available."
                 )
                 return False
 
@@ -867,8 +867,8 @@ def book_all_work_slots(
         if not is_slot_details_visual():
             print(
                 "[BOOK ALL VISUAL WARNING] "
-                "Форма визуально не подтверждена. "
-                "Проверяем дату и время через XML."
+                "The form was not visually confirmed. "
+                "Checking the date and time through XML."
             )
 
         # Mandatory interval verification
@@ -876,14 +876,14 @@ def book_all_work_slots(
         if not verify_slot_details_xml(slot):
             print(
                 "[BOOK ALL TIME BLOCKED] "
-                "Дата или время не совпадают "
-                "с выбранной сменой."
+                "The date or time does not match "
+                "the selected shift."
             )
 
             if not ensure_available_screen():
                 print(
                     "[BOOK ALL TIME ERROR] "
-                    "Не удалось вернуться в Available."
+                    "Could not return to Available."
                 )
 
             return False
@@ -898,13 +898,13 @@ def book_all_work_slots(
             if fresh_save is None:
                 print(
                     "[BOOK ALL STALE SAVE] "
-                    "Save Dash больше не обнаружена."
+                    "Save Dash is no longer detected."
                 )
 
                 if not ensure_available_screen():
                     print(
                         "[BOOK ALL STALE SAVE ERROR] "
-                        "Не удалось вернуться в Available."
+                        "Could not return to Available."
                     )
 
                 return False
@@ -915,8 +915,8 @@ def book_all_work_slots(
 
             print(
                 "[BOOK ALL VISUAL] "
-                "Save Dash визуально обнаружена. "
-                "Нажимаем напрямую."
+                "Save Dash was detected visually. "
+                "Pressing it directly."
             )
 
             run_adb(
@@ -929,7 +929,7 @@ def book_all_work_slots(
 
             print(
                 "[BOOK ALL VISUAL] "
-                "Save Dash нажата."
+                "Save Dash was pressed."
             )
 
             # Verify that the shift actually
@@ -958,7 +958,7 @@ def book_all_work_slots(
 
                     print(
                         "[BOOK ALL SAVE ERROR] "
-                        "DoorDash показал Something went wrong."
+                        "DoorDash showed Something went wrong."
                     )
 
                     got_it_button = find_clickable_by_text(
@@ -975,12 +975,12 @@ def book_all_work_slots(
                         )
                         print(
                             "[BOOK ALL SAVE ERROR] "
-                            "Got it нажата."
+                            "Got it was tapped."
                         )
                     else:
                         print(
                             "[BOOK ALL SAVE ERROR] "
-                            "Кнопка Got it не найдена."
+                            "The Got it button was not found."
                         )
 
                     break
@@ -1004,7 +1004,7 @@ def book_all_work_slots(
 
                 print(
                     "[BOOK ALL FAILED] "
-                    f"Временно исключаем смену: "
+                    f"Temporarily excluding shift: "
                     f"{slot['text']}"
                 )
                 # After Got it, the Available list on screen
@@ -1015,14 +1015,14 @@ def book_all_work_slots(
                 if not ensure_available_screen():
                     print(
                         "[BOOK ALL SAVE ERROR] "
-                        "Не удалось вернуться в Available."
+                        "Could not return to Available."
                     )
                     return False
 
                 print(
                     "[BOOK ALL SAVE ERROR] "
-                    "Got it обработана. "
-                    "Принудительно обновляем дату."
+                    "Got it handled. "
+                    "Forcing a date refresh."
                 )
 
                 if not refresh_schedule_date(
@@ -1030,14 +1030,14 @@ def book_all_work_slots(
                 ):
                     print(
                         "[BOOK ALL SAVE ERROR] "
-                        "Не удалось обновить Available."
+                        "Could not refresh Available."
                     )
                     return False
 
                 print(
                     "[BOOK ALL SAVE ERROR] "
-                    "Экран обновлён. "
-                    "Старые смены отброшены."
+                    "Screen refreshed. "
+                    "Old shifts discarded."
                 )
 
                 # The next cycle will perform a new dump_ui(),
@@ -1051,14 +1051,14 @@ def book_all_work_slots(
             if not save_confirmed:
                 print(
                     "[BOOK ALL SAVE UNCONFIRMED] "
-                    "Save Dash была нажата, "
-                    "но бронь не подтверждена."
+                    "Save Dash was pressed, "
+                    "but the booking was not confirmed."
                 )
 
                 print(
                     "[BOOK ALL SAVE UNCONFIRMED] "
-                    "Смену в occupied_slots "
-                    "не добавляем."
+                    "The shift was not added to "
+                    "occupied_slots."
                 )
 
                 # Return the interface to Available
@@ -1073,8 +1073,8 @@ def book_all_work_slots(
             # Use the previous XML-based fallback.
             print(
                 "[BOOK ALL VISUAL FALLBACK] "
-                "Save Dash визуально не обнаружена. "
-                "Используем XML fallback."
+                "Save Dash was not detected visually. "
+                "Using the XML fallback."
             )
 
             if not save_current_slot_as_is(
@@ -1082,8 +1082,8 @@ def book_all_work_slots(
             ):
                 print(
                     "[BOOK ALL RETRY] "
-                    "Сохранить смену не удалось. "
-                    "Пересканируем Available."
+                    "Could not save the shift. "
+                    "Rescanning Available."
                 )
 
                 ensure_available_screen()
@@ -1096,7 +1096,7 @@ def book_all_work_slots(
         if not select_schedule_date(target_date):
             print(
                 "[BOOK ALL CONFIRM ERROR] "
-                "Не удалось выбрать дату в Scheduled."
+                "Could not select the date in Scheduled."
             )
             return False
 
@@ -1128,8 +1128,8 @@ def book_all_work_slots(
         if not booking_confirmed:
             print(
                 "[BOOK ALL UNCONFIRMED] "
-                "Точная смена не найдена в Scheduled. "
-                "Останавливаем Booking."
+                "The exact shift was not found in Scheduled. "
+                "Stopping booking."
             )
             return False
 
@@ -1155,21 +1155,21 @@ def book_all_work_slots(
 
         print(
             "[BOOK ALL OCCUPIED] "
-            f"Добавлен занятый интервал: "
+            f"Added occupied interval: "
             f"{slot['start']} -> {slot['end']}"
         )
         print(
             "[BOOK ALL OK] "
-            f"Смена №{booked_count} забронирована."
+            f"Shift #{booked_count} booked."
         )
 
         from telegram_notify import notify_telegram
 
         notify_telegram(
-            f"✅ Dor_Bot — смена №{booked_count} забронирована!\n"
-            f"📅 Дата: {target_date}\n"
-            f"🕒 Время: {slot['start']} → {slot['end']}\n"
-            "✅ Подтверждено в Scheduled"
+            f"✅ Dor_Bot — Shift #{booked_count} booked!\n"
+            f"📅 Date: {target_date}\n"
+            f"🕒 Time: {slot['start']} → {slot['end']}\n"
+            "✅ Confirmed in Scheduled"
         )
 
         # After Save Dash, we are in Scheduled.
@@ -1177,9 +1177,8 @@ def book_all_work_slots(
         if not ensure_available_screen():
             print(
                 "[BOOK ALL ERROR] "
-                "Смена забронирована, "
-                "но вернуться в Available "
-                "не удалось."
+                "Shift booked, "
+                "but could not return to Available."
             )
             return False
 
@@ -1188,7 +1187,7 @@ def book_all_work_slots(
         # select target_date again.
         print(
             "[BOOK ALL DATE] "
-            f"Повторно выбираем дату {target_date}."
+            f"Selecting date {target_date} again."
         )
 
         if not select_schedule_date(
@@ -1196,14 +1195,14 @@ def book_all_work_slots(
         ):
             print(
                 "[BOOK ALL DATE ERROR] "
-                "Не удалось повторно выбрать "
-                "целевую дату."
+                "Could not select the "
+                "target date again."
             )
             return False
 
         print(
             "[BOOK ALL DATE OK] "
-            "Целевая дата снова выбрана."
+            "The target date was selected again."
         )
 
         # A very short pause,
@@ -1211,16 +1210,16 @@ def book_all_work_slots(
         time.sleep(0.2)
 
     if booked_count > 0:
-        print(f"[BOOK ALL DONE] Забронировано: {booked_count}")
+        print(f"[BOOK ALL DONE] Booked: {booked_count}")
         return True
 
     print(
         "[BOOK ALL ERROR] "
-        f"Достигнут лимит {max_cycles} циклов."
+        f"Reached the limit of {max_cycles} cycles."
     )
 
     print(
-        f"[BOOK ALL] Забронировано: "
+        f"[BOOK ALL] Booked: "
         f"{booked_count}"
     )
 
@@ -1229,6 +1228,6 @@ def book_all_work_slots(
 
 if __name__ == "__main__":
     print(
-        "booking_flow.py готов. "
-        "Используй book_available_slot(...)"
+        "booking_flow.py is ready. "
+        "Use book_available_slot(...)"
     )

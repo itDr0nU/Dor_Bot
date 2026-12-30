@@ -24,7 +24,7 @@ def verify_selected_date_visual(
     window = find_scrcpy_window()
 
     if window is None:
-        print("[DATE VERIFY ERROR] scrcpy не найден.")
+        print("[DATE VERIFY ERROR] scrcpy not found.")
         return False
 
     hwnd, _ = window

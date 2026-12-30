@@ -200,31 +200,31 @@ def main():
 
     cases = [
         (
-            "Retry исчез до cooldown",
+            "Retry disappeared before cooldown",
             [empty],
             "NO_CLICK",
             True,
         ),
         (
-            "Retry исчез после cooldown",
+            "Retry disappeared after cooldown",
             [retry, empty],
             "NO_CLICK",
             True,
         ),
         (
-            "Retry восстановил Available",
+            "Retry restored Available",
             [retry, retry, slots, slots],
             "CONTINUE",
             True,
         ),
         (
-            "Retry не помог",
+            "Retry did not help",
             [retry, retry, retry],
             "RETRY_FAILED",
             True,
         ),
         (
-            "Кнопка Retry отсутствует",
+            "Retry button is missing",
             [retry, retry],
             "NO_CLICK",
             False,

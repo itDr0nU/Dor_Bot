@@ -36,7 +36,7 @@ def capture_device_screen(output_path):
 
         raise RuntimeError(
             error_text
-            or "Не удалось получить screenshot через ADB."
+            or "Failed to obtain a screenshot through ADB."
         )
 
     output_path.write_bytes(result.stdout)

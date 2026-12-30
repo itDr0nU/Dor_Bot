@@ -1,4 +1,3 @@
-
 from visual_ui import (
     get_dark_ratio,
     AVAILABLE_ABNORMAL_THRESHOLD,
@@ -33,7 +32,7 @@ def classify_frame(frame):
 
 
 def main():
-    print("[TEST ABNORMAL] Начинаем диагностику.")
+    print("[TEST ABNORMAL] Starting diagnostics.")
 
     cases = [
         ("WHITE", make_frame(255, 255, 255), "abnormal"),
@@ -58,9 +57,9 @@ def main():
             all_passed = False
 
     if all_passed:
-        print("[TEST COMPLETED] Все проверки пройдены.")
+        print("[TEST COMPLETED] All checks passed.")
     else:
-        print("[TEST FAILED] Обнаружены ошибки.")
+        print("[TEST FAILED] Errors detected.")
 
 
 if __name__ == "__main__":

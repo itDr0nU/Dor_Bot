@@ -34,31 +34,31 @@ def decide_retry_action(state, phase):
 def main():
     cases = [
         (
-            "Ошибка осталась после cooldown",
+            "Error remained after cooldown",
             STATE_SCHEDULE_RETRY_MODAL,
             "after_cooldown",
             "RETRY_ALLOWED",
         ),
         (
-            "Ошибка исчезла после cooldown",
+            "Error disappeared after cooldown",
             STATE_SCHEDULE_AVAILABLE_EMPTY,
             "after_cooldown",
             "STOP_NO_CLICK",
         ),
         (
-            "Retry восстановил Available",
+            "Retry restored Available",
             STATE_SCHEDULE_AVAILABLE_SLOTS,
             "after_retry",
             "RECOVERED",
         ),
         (
-            "Retry не помог",
+            "Retry did not help",
             STATE_SCHEDULE_RETRY_MODAL,
             "after_retry",
             "STOP_RETRY_FAILED",
         ),
         (
-            "Неизвестное состояние",
+            "Unknown state",
             "unknown_state",
             "after_retry",
             "STOP_UNEXPECTED",
@@ -86,9 +86,9 @@ def main():
     )
 
     if passed == len(cases):
-        print("[TEST COMPLETED] Все сценарии пройдены.")
+        print("[TEST COMPLETED] All scenarios passed.")
     else:
-        print("[TEST FAILED] Есть ошибки.")
+        print("[TEST FAILED] Errors found.")
 
 
 if __name__ == "__main__":

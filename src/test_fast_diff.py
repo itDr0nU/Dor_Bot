@@ -25,11 +25,11 @@ CHECK_INTERVAL_SECONDS = 0.20
 
 
 def main():
-    print("[TEST FAST DIFF] Автоматическая диагностика.")
+    print("[TEST FAST DIFF] Automated diagnostics.")
 
     target_date = date.fromisoformat(
         input(
-            "Дата, на которую переключимся "
+            "Date to switch to "
             "(YYYY-MM-DD): "
         ).strip()
     )
@@ -37,7 +37,7 @@ def main():
     area = get_available_capture_area()
 
     if area is None:
-        print("[TEST ERROR] Окно scrcpy не найдено.")
+        print("[TEST ERROR] scrcpy window not found.")
         return
 
     print(f"[CAPTURE AREA] {area}")
@@ -45,9 +45,9 @@ def main():
     with mss.MSS() as sct:
 
         input(
-            "\nОткрой Schedule → Available "
-            "с пустым списком.\n"
-            "Нажми Enter для создания эталона..."
+            "\nOpen Schedule → Available "
+            "with an empty list.\n"
+            "Press Enter to capture the baseline..."
         )
 
         reference = wait_for_available_stable_frame(
@@ -56,17 +56,17 @@ def main():
         )
 
         if reference is None:
-            print("[TEST ERROR] Эталон не получен.")
+            print("[TEST ERROR] Baseline not captured.")
             return
 
-        print("[BASELINE OK] Эталон сохранён.")
+        print("[BASELINE OK] Baseline saved.")
         print(
             "[TEST WATCH] "
-            f"Наблюдаем {TEST_DURATION_SECONDS} сек."
+            f"Monitoring for {TEST_DURATION_SECONDS} seconds."
         )
         print(
             "[TEST WATCH] "
-            "Проверка выполняется автоматически."
+            "Checks run automatically."
         )
 
         started_at = time.perf_counter()
@@ -85,7 +85,7 @@ def main():
             if current is None:
                 print(
                     "[TEST WARNING] "
-                    "Нет стабильного кадра."
+                    "No stable frame available."
                 )
                 time.sleep(CHECK_INTERVAL_SECONDS)
                 continue
@@ -98,7 +98,7 @@ def main():
             if diff is None:
                 print(
                     "[TEST ERROR] "
-                    "Кадры нельзя сравнить."
+                    "Frames cannot be compared."
                 )
                 return
 
@@ -106,7 +106,7 @@ def main():
             max_diff = max(max_diff, diff)
 
             print(
-                f"[FAST DIFF] Проверка {checks}: "
+                f"[FAST DIFF] Check {checks}: "
                 f"{diff:.6f} "
                 f"({diff * 100:.3f}%)"
             )
@@ -115,7 +115,7 @@ def main():
                 print()
                 print(
                     "[FAST XML TRIGGER] "
-                    "Изменение превысило порог."
+                    "Change exceeded the threshold."
                 )
                 print(
                     f"[DETECTION OK] "
@@ -123,7 +123,7 @@ def main():
                     f"threshold={DIFF_THRESHOLD:.3f}"
                 )
 
-                print("[XML TEST] Получаем XML...")
+                print("[XML TEST] Retrieving XML...")
                 xml_path = dump_ui()
 
                 state = get_state_from_xml(xml_path)
@@ -138,7 +138,7 @@ def main():
 
                     print(
                         f"[XML SLOTS] "
-                        f"Найдено интервалов: {len(slots)}"
+                        f"Intervals found: {len(slots)}"
                     )
 
                     for index, slot in enumerate(slots, 1):
@@ -148,19 +148,19 @@ def main():
 
                     print(
                         "[TEST COMPLETED] "
-                        "FAST DIFF → XML → SLOTS выполнено."
+                        "FAST DIFF → XML → SLOTS completed."
                     )
 
                 elif state == STATE_SCHEDULE_AVAILABLE_EMPTY:
                     print(
                         "[XML EMPTY] "
-                        "Доступных смен нет."
+                        "No available shifts."
                     )
 
                 else:
                     print(
                         "[XML UNEXPECTED] "
-                        "Получено неожиданное состояние."
+                        "Unexpected state received."
                     )
 
                 return
@@ -168,13 +168,13 @@ def main():
             time.sleep(CHECK_INTERVAL_SECONDS)
 
         print()
-        print("[TEST TIMEOUT] Изменение не обнаружено.")
-        print(f"[TEST SUMMARY] Проверок: {checks}")
+        print("[TEST TIMEOUT] No change detected.")
+        print(f"[TEST SUMMARY] Checks: {checks}")
         print(
             f"[TEST SUMMARY] "
-            f"Максимальный DIFF: {max_diff:.6f}"
+            f"Maximum DIFF: {max_diff:.6f}"
         )
-        print("[TEST COMPLETED] Время теста истекло.")
+        print("[TEST COMPLETED] Test timed out.")
 
 
 if __name__ == "__main__":

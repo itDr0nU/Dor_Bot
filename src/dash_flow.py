@@ -30,7 +30,7 @@ def dismiss_verification_success():
     if button is None:
         print(
             "[DASH FLOW VERIFY ERROR] "
-            "Кнопка Got it не найдена."
+            "Got it button not found."
         )
         return False
 
@@ -44,7 +44,7 @@ def dismiss_verification_success():
 
     print(
         "[DASH FLOW VERIFY OK] "
-        "Кнопка Got it нажата."
+        "Got it button pressed."
     )
 
     time.sleep(0.8)
@@ -70,13 +70,13 @@ def try_start_dash(
 
     print(
         "[DASH FLOW] "
-        f"Текущее состояние: {state}"
+        f"Current state: {state}"
     )
 
     if state != STATE_DASH_AVAILABLE:
         print(
             "[DASH FLOW BLOCKED] "
-            "Dash сейчас недоступен."
+            "Dash is currently unavailable."
         )
         return False
 
@@ -90,20 +90,20 @@ def try_start_dash(
     if dash_button is None:
         print(
             "[DASH FLOW ERROR] "
-            "Кнопка Dash не найдена."
+            "Dash button not found."
         )
         return False
 
     print(
         "[DASH FLOW] "
-        f"Dash найдена: "
+        f"Dash button found: "
         f"{dash_button['bounds']}"
     )
 
     if not perform_click:
         print(
             "[DASH FLOW TEST] "
-            "Клик отключён."
+            "Clicking is disabled."
         )
         return True
 
@@ -117,7 +117,7 @@ def try_start_dash(
 
     print(
         "[DASH FLOW] "
-        "Кнопка Dash нажата."
+        "Dash button pressed."
     )
 
     time.sleep(1.0)
@@ -126,13 +126,13 @@ def try_start_dash(
 
     print(
         "[DASH FLOW RESULT] "
-        f"Состояние после клика: {result_state}"
+        f"State after click: {result_state}"
     )
 
     if result_state == STATE_DASH_PAUSED:
         print(
             "[DASH FLOW SUCCESS] "
-            "Dash успешно запущен."
+            "Dash started successfully."
         )
         return True
 
@@ -142,7 +142,7 @@ def try_start_dash(
     ):
         print(
             "[DASH FLOW VERIFY] "
-            "Требуется ручная верификация."
+            "Manual verification is required."
         )
         return False
 
@@ -152,7 +152,7 @@ def try_start_dash(
     ):
         print(
             "[DASH FLOW VERIFY OK] "
-            "Верификация успешно завершена."
+            "Verification completed successfully."
         )
 
         if not dismiss_verification_success():
@@ -162,13 +162,13 @@ def try_start_dash(
 
         print(
             "[DASH FLOW AFTER VERIFY] "
-            f"Состояние после Got it: {result_state}"
+            f"State after Got it: {result_state}"
         )
 
         if result_state == STATE_DASH_PAUSED:
             print(
                 "[DASH FLOW SUCCESS] "
-                "Dash успешно запущен после верификации."
+                "Dash started successfully after verification."
             )
             return True
 
@@ -177,18 +177,18 @@ def try_start_dash(
     if result_state == STATE_DASH_START_BLOCKED:
         print(
             "[DASH FLOW BLOCKED] "
-            "DoorDash не разрешил начать Dash."
+            "DoorDash did not allow Dash to start."
         )
         print(
             "[DASH FLOW BLOCKED] "
-            "Повторную попытку автоматически не делаем."
+            "No automatic retry will be made."
         )
         return False
 
     print(
         "[DASH FLOW UNKNOWN] "
-        "После нажатия Dash получено "
-        f"неожиданное состояние: {result_state}"
+        "Unexpected state received after pressing Dash: "
+        f"{result_state}"
     )
 
     return False

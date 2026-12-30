@@ -68,7 +68,7 @@ def run_adb(*args):
         raise RuntimeError(
             result.stderr.strip()
             or result.stdout.strip()
-            or "Ошибка выполнения ADB."
+            or "ADB command failed."
         )
 
     return result.stdout.strip()
@@ -93,7 +93,7 @@ def parse_bounds(bounds):
 
     if len(numbers) != 4:
         raise ValueError(
-            f"Некорректные bounds: {bounds}"
+            f"Invalid bounds: {bounds}"
         )
 
     return numbers
@@ -230,7 +230,7 @@ def click_field_by_label(label_text):
 
     if field is None:
         print(
-            f"[FIELD] Поле '{label_text}' не найдено."
+            f"[FIELD] Field '{label_text}' not found."
         )
         return False
 
@@ -262,7 +262,7 @@ def click_picker_cancel():
 
     if button is None:
         print(
-            "[CANCEL] Кнопка Cancel не найдена."
+            "[CANCEL] Cancel button not found."
         )
         return False
 
@@ -276,7 +276,7 @@ def click_picker_cancel():
 
     time.sleep(0.7)
 
-    print("[CANCEL] Picker закрыт.")
+    print("[CANCEL] Picker closed.")
 
     return True
 
@@ -297,7 +297,7 @@ def read_form_datetime(label_text):
 
     if selected_datetime is None:
         print(
-            f"[VERIFY] Не удалось прочитать "
+            f"[VERIFY] Could not read "
             f"'{label_text}'."
         )
 
@@ -312,7 +312,7 @@ def read_form_datetime(label_text):
 
     if not click_picker_cancel():
         print(
-            f"[VERIFY] Не удалось закрыть "
+            f"[VERIFY] Could not close "
             f"picker '{label_text}'."
         )
         return None
@@ -341,7 +341,7 @@ def verify_form_datetimes(
     if start_datetime is None:
         print(
             "[FORM VERIFY] "
-            "Не удалось проверить Start time."
+            "Could not verify Start time."
         )
         return False
 
@@ -352,7 +352,7 @@ def verify_form_datetimes(
     if end_datetime is None:
         print(
             "[FORM VERIFY] "
-            "Не удалось проверить End Time."
+            "Could not verify End Time."
         )
         return False
 
@@ -395,39 +395,39 @@ def verify_form_datetimes(
     print(
         "[FORM VERIFY] "
         f"Start: {start_datetime} | "
-        f"Ожидалось: {expected_start}"
+        f"Expected: {expected_start}"
     )
 
     print(
         "[FORM VERIFY] "
         f"End:   {end_datetime} | "
-        f"Ожидалось: {expected_end}"
+        f"Expected: {expected_end}"
     )
 
     if start_datetime != expected_start:
         print(
             "[FORM VERIFY ERROR] "
-            "Start time не совпадает."
+            "Start time does not match."
         )
         return False
 
     if end_datetime != expected_end:
         print(
             "[FORM VERIFY ERROR] "
-            "End Time не совпадает."
+            "End Time does not match."
         )
         return False
 
     if end_datetime <= start_datetime:
         print(
             "[FORM VERIFY ERROR] "
-            "End Time должен быть позже Start time."
+            "End Time must be later than Start time."
         )
         return False
 
     print(
         "[FORM VERIFY OK] "
-        "Start time и End Time подтверждены."
+        "Start time and End Time confirmed."
     )
 
     return True
@@ -460,7 +460,7 @@ def set_form_datetime(
     if not click_field_by_label(label_text):
         print(
             f"[SET FIELD ERROR] "
-            f"Не удалось открыть '{label_text}'."
+            f"Could not open '{label_text}'.",
         )
         return False
 
@@ -472,8 +472,8 @@ def set_form_datetime(
     ):
         print(
             f"[SET FIELD ERROR] "
-            f"Не удалось выбрать значение "
-            f"для '{label_text}'."
+            f"Could not select a value "
+            f"for '{label_text}'.",
         )
 
         click_picker_cancel()
@@ -483,8 +483,8 @@ def set_form_datetime(
     if not click_picker_done():
         print(
             f"[SET FIELD ERROR] "
-            f"Не удалось нажать Done "
-            f"для '{label_text}'."
+            f"Could not press Done "
+            f"for '{label_text}'.",
         )
         return False
 
@@ -496,7 +496,7 @@ def set_form_datetime(
     if actual_datetime is None:
         print(
             f"[SET FIELD ERROR] "
-            f"Не удалось проверить '{label_text}'."
+            f"Could not verify '{label_text}'.",
         )
         return False
 
@@ -522,8 +522,8 @@ def set_form_datetime(
         print(
             f"[SET FIELD ERROR] "
             f"{label_text}: "
-            f"ожидалось {expected_datetime}, "
-            f"получено {actual_datetime}."
+            f"expected {expected_datetime}, "
+            f"received {actual_datetime}."
         )
         return False
 
@@ -552,7 +552,7 @@ def prepare_dash_form(
     """
 
     print(
-        "[PREPARE FORM] Начинаем подготовку формы."
+        "[PREPARE FORM] Starting form preparation."
     )
 
     if not set_form_datetime(
@@ -562,7 +562,7 @@ def prepare_dash_form(
     ):
         print(
             "[PREPARE FORM ERROR] "
-            "Не удалось установить Start time."
+            "Could not set Start time."
         )
         return False
 
@@ -573,7 +573,7 @@ def prepare_dash_form(
     ):
         print(
             "[PREPARE FORM ERROR] "
-            "Не удалось установить End Time."
+            "Could not set End Time."
         )
         return False
 
@@ -585,14 +585,14 @@ def prepare_dash_form(
     ):
         print(
             "[PREPARE FORM ERROR] "
-            "Финальная проверка формы не пройдена."
+            "Final form verification failed."
         )
         return False
 
     print(
         "[PREPARE FORM OK] "
-        "Start time и End Time установлены "
-        "и подтверждены."
+        "Start time and End Time set "
+        "and confirmed."
     )
 
     return True
@@ -613,7 +613,7 @@ def save_dash_if_verified(
     so the shift is not saved.
     """
 
-    print("[SAVE DASH] Начинаем финальную проверку.")
+    print("[SAVE DASH] Starting final verification.")
 
     verified = verify_form_datetimes(
         target_start_date,
@@ -625,7 +625,7 @@ def save_dash_if_verified(
     if not verified:
         print(
             "[SAVE DASH BLOCKED] "
-            "Проверка Start/End не пройдена."
+            "Start/End verification failed."
         )
         return False
 
@@ -634,20 +634,20 @@ def save_dash_if_verified(
     if button is None:
         print(
             "[SAVE DASH BLOCKED] "
-            "Кнопка Save Dash не найдена."
+            "Save Dash button not found."
         )
         return False
 
     print(
-        "[SAVE DASH] Кнопка найдена: "
+        "[SAVE DASH] Button found: "
         f"{button['bounds']}"
     )
 
     if not perform_click:
         print(
             "[SAVE DASH READY] "
-            "Все проверки пройдены. "
-            "Dry-run: кнопка НЕ нажата."
+            "All checks passed. "
+            "Dry run: button NOT pressed."
         )
         return True
 
@@ -663,7 +663,7 @@ def save_dash_if_verified(
 
     print(
         "[SAVE DASH] "
-        "Кнопка Save Dash нажата."
+        "Save Dash button pressed."
     )
 
 
@@ -674,14 +674,14 @@ def save_dash_if_verified(
         state = get_current_state()
 
         print(
-            f"[SAVE DASH] Проверка {attempt}/5: "
+            f"[SAVE DASH] Check {attempt}/5: "
             f"{state}"
         )
 
         if state == STATE_SCHEDULE_SCHEDULED_SLOTS:
             print(
                 "[SAVE DASH OK] "
-                "Смена успешно появилась в Scheduled."
+                "Shift successfully appeared in Scheduled."
             )
             return True
 
@@ -689,8 +689,8 @@ def save_dash_if_verified(
 
     print(
         "[SAVE DASH ERROR] "
-        "После нажатия Save Dash "
-        "забронированная смена не подтверждена."
+        "After pressing Save Dash, "
+        "the booked shift was not confirmed."
     )
 
     return False
@@ -726,8 +726,8 @@ def save_current_slot_as_is(
     ):
         print(
             "[FAST SAVE LOST] "
-            "Форма смены не открылась. "
-            f"Текущее состояние: {state}"
+            "Shift form did not open. "
+            f"Current state: {state}"
         )
         return False
 
@@ -737,8 +737,8 @@ def save_current_slot_as_is(
     if state == STATE_UNKNOWN:
         print(
             "[FAST SAVE RETRY] "
-            "Переходное состояние unknown. "
-            "Делаем одну повторную проверку."
+            "Transient state unknown. "
+            "Performing one additional check."
         )
 
         xml_path = dump_ui()
@@ -750,8 +750,8 @@ def save_current_slot_as_is(
     if state != STATE_SCHEDULE_SLOT_DETAILS:
         print(
             "[FAST SAVE BLOCKED] "
-            f"Ожидалось {STATE_SCHEDULE_SLOT_DETAILS}, "
-            f"получено: {state}"
+            f"Expected {STATE_SCHEDULE_SLOT_DETAILS}, "
+            f"received: {state}"
         )
         return False
 
@@ -763,20 +763,20 @@ def save_current_slot_as_is(
     if button is None:
         print(
             "[FAST SAVE BLOCKED] "
-            "Кнопка Save Dash не найдена."
+            "Save Dash button not found."
         )
         return False
 
     print(
-        "[FAST SAVE] Кнопка найдена: "
+        "[FAST SAVE] Button found: "
         f"{button['bounds']}"
     )
 
     if not perform_click:
         print(
             "[FAST SAVE READY] "
-            "Смена готова к сохранению как есть. "
-            "Save Dash не нажат."
+            "Shift is ready to be saved as is. "
+            "Save Dash not pressed."
         )
         return True
 
@@ -789,7 +789,7 @@ def save_current_slot_as_is(
     )
 
     print(
-        "[FAST SAVE] Save Dash нажат."
+        "[FAST SAVE] Save Dash pressed."
     )
 
     for attempt in range(
@@ -801,7 +801,7 @@ def save_current_slot_as_is(
         state = get_current_state()
 
         print(
-            f"[FAST SAVE] Проверка "
+            f"[FAST SAVE] Check "
             f"{attempt}/{max_attempts}: {state}"
         )
 
@@ -811,13 +811,13 @@ def save_current_slot_as_is(
         ):
             print(
                 "[FAST SAVE OK] "
-                "Смена появилась в Scheduled."
+                "Shift appeared in Scheduled."
             )
             return True
 
     print(
         "[FAST SAVE ERROR] "
-        "Бронирование не подтверждено."
+        "Booking was not confirmed."
     )
 
     return False
@@ -838,7 +838,7 @@ def book_current_slot(
     so Save Dash is not actually pressed.
     """
 
-    print("[BOOK SLOT] Запуск сценария бронирования.")
+    print("[BOOK SLOT] Starting booking flow.")
 
     # Verify that we are actually
     # on the shift-editing screen.
@@ -847,7 +847,7 @@ def book_current_slot(
     if state != STATE_SCHEDULE_SLOT_DETAILS:
         print(
             "[BOOK SLOT BLOCKED] "
-            f"Неверное состояние: {state}"
+            f"Invalid state: {state}"
         )
         return False
 
@@ -860,7 +860,7 @@ def book_current_slot(
     ):
         print(
             "[BOOK SLOT ERROR] "
-            "Подготовка формы не удалась."
+            "Form preparation failed."
         )
         return False
 
@@ -875,20 +875,20 @@ def book_current_slot(
     ):
         print(
             "[BOOK SLOT ERROR] "
-            "Финальный этап бронирования не пройден."
+            "Final booking step failed."
         )
         return False
 
     if perform_click:
         print(
             "[BOOK SLOT OK] "
-            "Смена успешно забронирована."
+            "Shift successfully booked."
         )
     else:
         print(
             "[BOOK SLOT READY] "
-            "Dry-run успешно завершён. "
-            "Save Dash не нажат."
+            "Dry run completed successfully. "
+            "Save Dash not pressed."
         )
 
     return True
@@ -907,12 +907,12 @@ def click_picker_done():
 
     if button is None:
         print(
-            "[DONE] Кнопка Done не найдена."
+            "[DONE] Done button not found."
         )
         return False
 
     print(
-        "[DONE] Найдена кнопка: "
+        "[DONE] Button found: "
         f"{button['bounds']}"
     )
 
@@ -927,7 +927,7 @@ def click_picker_done():
     time.sleep(0.7)
 
     print(
-        "[DONE] Нажатие выполнено."
+        "[DONE] Tap completed."
     )
 
     return True
@@ -995,7 +995,7 @@ def parse_picker_date(date_text):
 
     if len(parts) != 2:
         raise ValueError(
-            f"Неизвестный формат даты: {date_text}"
+            f"Unknown date format: {date_text}"
         )
 
     month_text = parts[0]
@@ -1003,7 +1003,7 @@ def parse_picker_date(date_text):
 
     if month_text not in RU_MONTHS:
         raise ValueError(
-            f"Неизвестный месяц: {month_text}"
+            f"Unknown month: {month_text}"
         )
 
     month = RU_MONTHS[month_text]
@@ -1234,17 +1234,17 @@ def select_date(target_date, max_steps=14):
         current_date = get_selected_date()
 
         if current_date is None:
-            print("[DATE] Не удалось определить выбранную дату.")
+            print("[DATE] Could not determine the selected date.")
             return False
 
         print(
-            f"[DATE] Сейчас: {current_date} | "
-            f"Цель: {target_date}"
+            f"[DATE] Current: {current_date} | "
+            f"Target: {target_date}"
         )
 
         if current_date == target_date:
             print(
-                f"[DATE] Дата выбрана: {current_date}"
+                f"[DATE] Date selected: {current_date}"
             )
             return True
 
@@ -1254,8 +1254,8 @@ def select_date(target_date, max_steps=14):
             swipe_date_backward()
 
     print(
-        f"[DATE] Не удалось выбрать {target_date} "
-        f"за {max_steps} шагов."
+        f"[DATE] Could not select {target_date} "
+        f"within {max_steps} steps."
     )
 
     return False
@@ -1279,7 +1279,7 @@ def time_to_minutes(time_text):
 
     if not match:
         raise ValueError(
-            f"Некорректное время: {time_text}"
+            f"Invalid time: {time_text}"
         )
 
     hour = int(match.group(1))
@@ -1312,13 +1312,13 @@ def select_time(target_time, max_steps=48):
 
         if current_time is None:
             raise RuntimeError(
-                "Не удалось определить выбранное время."
+                "Could not determine the selected time."
             )
 
         print(
             f"[STEP {step}] "
-            f"Сейчас: {current_time} "
-            f"→ цель: {target_time}"
+            f"Current: {current_time} "
+            f"→ target: {target_time}"
         )
 
         if current_time.upper() == target_time.upper():
@@ -1345,8 +1345,8 @@ def select_time(target_time, max_steps=48):
             swipe_time_backward()
 
     raise RuntimeError(
-        f"Не удалось выбрать {target_time} "
-        f"за {max_steps} шагов."
+        f"Could not select {target_time} "
+        f"within {max_steps} steps."
     )
 
 
@@ -1364,7 +1364,7 @@ def select_start_datetime(
     """
 
     print(
-        f"[START DATETIME] Цель: "
+        f"[START DATETIME] Target: "
         f"{target_date} {target_time}"
     )
 
@@ -1372,7 +1372,7 @@ def select_start_datetime(
     if not select_date(target_date):
         print(
             "[START DATETIME] "
-            "Не удалось выбрать дату."
+            "Could not select the date."
         )
         return False
 
@@ -1380,7 +1380,7 @@ def select_start_datetime(
     if not select_time(target_time):
         print(
             "[START DATETIME] "
-            "Не удалось выбрать время."
+            "Could not select the time."
         )
         return False
 
@@ -1390,7 +1390,7 @@ def select_start_datetime(
     if selected_datetime is None:
         print(
             "[START DATETIME] "
-            "Не удалось прочитать итоговое значение."
+            "Could not read the final value."
         )
         return False
 
@@ -1411,7 +1411,7 @@ def select_start_datetime(
     )
 
     print(
-        "[START DATETIME] Проверка: "
+        "[START DATETIME] Verification: "
         f"{selected_datetime.strftime('%Y-%m-%d %I:%M %p')}"
     )
 
@@ -1424,9 +1424,9 @@ def select_start_datetime(
 
     print(
         "[START DATETIME ERROR] "
-        f"Ожидалось "
+        f"Expected "
         f"{target_datetime.strftime('%Y-%m-%d %I:%M %p')}, "
-        f"получено "
+        f"received "
         f"{selected_datetime.strftime('%Y-%m-%d %I:%M %p')}"
     )
 
@@ -1439,7 +1439,7 @@ if __name__ == "__main__":
     options = get_visible_time_options()
 
     print()
-    print("Видимые варианты:")
+    print("Visible options:")
 
     for option in options:
         print(

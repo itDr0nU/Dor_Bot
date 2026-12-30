@@ -9,7 +9,7 @@ The project combines Python, Android Debug Bridge (ADB), scrcpy, XML-based UI in
 ## Features
 
 - Monitor available DoorDash shifts.
-- Filter shifts by a configurable working time window.
+- Filter shifts by a selectable working time window.
 - Detect changes using screenshot comparison and Android UI XML.
 - Navigate between calendar dates automatically.
 - Detect and handle selected application error states.
@@ -18,8 +18,9 @@ The project combines Python, Android Debug Bridge (ADB), scrcpy, XML-based UI in
 - Run in monitoring-only mode without booking.
 - Detect Dash Now availability on the startup screen and send a Telegram notification.
 - Navigate automatically from the main Dash screen to Schedule.
-- Perform periodic fallback XML checks in both monitoring modes.
+- Perform periodic fallback XML checks during monitoring.
 - Record timestamped monitoring cycles.
+- Use English-language startup menus, diagnostic logs, and Telegram notifications.
 - Save diagnostic PNG screenshots during XML-based monitoring checks.
 
 ## Monitoring Modes
@@ -154,10 +155,10 @@ The interactive menu provides four settings:
 - `2 — FAST DROP`: Monitor the date three days ahead.
 - `3 — MULTI DAY`: Monitor today, tomorrow, and the day after tomorrow.
 
-**2. Booking Action**
+**2. Action**
 
-- `1 — Monitor Only`: Detect shifts without booking.
-- `2 — Book Shifts`: Attempt to book eligible shifts.
+- `1 — Monitor (no booking)`: Detect shifts without booking.
+- `2 — Book suitable shifts`: Attempt to book eligible shifts.
 
 **3. Work Schedule**
 
@@ -165,7 +166,7 @@ The interactive menu provides four settings:
 - `2 — NIGHT`: 12:00 AM to 12:00 PM.
 - `3 — ANY TIME`: All hours of the selected day.
 
-**4. Execution Duration**
+**4. Duration**
 
 - `1 — Test`: Run up to 15 monitoring rounds.
 - `2 — Continuous`: Run until manually stopped.
@@ -175,16 +176,23 @@ The interactive menu provides four settings:
 To monitor three consecutive days, including overnight shifts, without booking:
 
 ```text
-Monitoring Mode: 3
-Booking Action: 1
-Work Schedule: 3
-Execution Duration: 1
+Mode [1]: 3
+Action [1]: 1
+Working hours [1]: 3
+Duration [1]: 1
 ```
 
 Booking is disabled by default and requires explicit confirmation by entering `BOOK` when enabled.
 
 Use `Ctrl+C` to stop monitoring.
 
+
+## Language Support
+
+The command-line interface, user-facing diagnostic messages, and Telegram
+notifications are in English. Russian month abbreviations are retained
+in date-parsing dictionaries for compatibility with the original Android UI.
+English output does not imply support for every Android interface language.
 
 ## Current Limitations
 

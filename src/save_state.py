@@ -25,7 +25,7 @@ def normalize_label(label):
 def main():
     if len(sys.argv) < 2:
         print(
-            "Использование:\n"
+            "Usage:\n"
             "python src\\save_state.py <state_name>"
         )
         raise SystemExit(1)
@@ -33,7 +33,7 @@ def main():
     state_name = normalize_label(sys.argv[1])
 
     if not state_name:
-        print("[ERROR] Некорректное имя состояния.")
+        print("[ERROR] Invalid state name.")
         raise SystemExit(1)
 
     STATES_DIR.mkdir(

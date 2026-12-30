@@ -19,8 +19,8 @@ def start_scrcpy():
 
         if scrcpy_exe is None:
             raise FileNotFoundError(
-                "scrcpy не найден. Установите scrcpy "
-                "и добавьте его в PATH."
+                "scrcpy was not found. Install scrcpy "
+                "and add it to PATH."
             )
 
         subprocess.Popen(

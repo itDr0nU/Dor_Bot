@@ -76,42 +76,42 @@ def choose_run_settings():
                 return default
             if answer in choices:
                 return answer
-            print("[MENU] Введи номер из предложенных вариантов.")
+            print("[MENU] Enter a number from the available options.")
 
-    print("  DOR_BOT — ВЫБОР РЕЖИМА")
+    print("  DOR_BOT — MODE SELECTION")
     print("========================================")
-    print("1 — TODAY: сегодня")
-    print("2 — FAST DROP: через 3 дня")
-    print("3 — MULTI DAY: сегодня, завтра, послезавтра")
-    mode = ask("Режим [1]: ", {"1", "2", "3"}, "1")
+    print("1 — TODAY: today")
+    print("2 — FAST DROP: in 3 days")
+    print("3 — MULTI DAY: today, tomorrow, day after tomorrow")
+    mode = ask("Mode [1]: ", {"1", "2", "3"}, "1")
 
-    print("\n1 — Наблюдать (без бронирования)")
-    print("2 — Бронировать подходящие смены")
-    booking = ask("Действие [1]: ", {"1", "2"}, "1")
+    print("\n1 — Monitor (no booking)")
+    print("2 — Book suitable shifts")
+    booking = ask("Action [1]: ", {"1", "2"}, "1")
     
     print("\nWORK SCHEDULE")
     print("1 — DAY: 12 PM – 12 AM")
     print("2 — NIGHT: 12 AM – 12 PM")
-    print("3 — ANY TIME: все смены")
+    print("3 — ANY TIME: all shifts")
 
-    period = ask("Рабочее время [1]: ", {"1", "2", "3"}, "1")
+    period = ask("Working hours [1]: ", {"1", "2", "3"}, "1")
     WORK_PERIOD = {
         "1": "DAY",
         "2": "NIGHT",
         "3": "ANY TIME",
     }[period]
 
-    print("\n1 — Тест: 15 полных обходов")
-    print("2 — Непрерывно, до Ctrl+C")
-    duration = ask("Длительность [1]: ", {"1", "2"}, "1")
+    print("\n1 — Test: 15 full passes")
+    print("2 — Continuous, until Ctrl+C")
+    duration = ask("Duration [1]: ", {"1", "2"}, "1")
 
     if booking == "2":
         confirm = input(
-            "\nВНИМАНИЕ: включено РЕАЛЬНОЕ бронирование. "
-            "Для подтверждения введи BOOK: "
+            "\nWARNING: REAL booking is enabled. "
+            "Enter BOOK to confirm: "
         ).strip()
         if confirm != "BOOK":
-            print("[MENU] Бронирование не подтверждено. Запуск отменён.")
+            print("[MENU] Booking not confirmed. Launch cancelled.")
             return False
 
     ALL_DAY_OFFSETS = {
@@ -123,12 +123,12 @@ def choose_run_settings():
     TEST_MODE = duration == "1"
 
     mode_names = {"1": "TODAY", "2": "FAST DROP +3", "3": "MULTI DAY 0–2"}
-    print("\n[CONFIG] Режим:", mode_names[mode])
-    print("[CONFIG] Бронирование:", "ВКЛ" if PERFORM_CLICK else "ВЫКЛ")
-    print("[CONFIG] Рабочее время:", WORK_PERIOD)    
-    print("[CONFIG] Продолжительность:",
-          f"{TEST_MAX_ROUNDS} обходов" if TEST_MODE else "непрерывно")
-    print(f"[CONFIG] Пауза между обходами: {ALL_DAY_ROUND_INTERVAL_SECONDS:g} сек.")
+    print("\n[CONFIG] Mode:", mode_names[mode])
+    print("[CONFIG] Booking:", "ON" if PERFORM_CLICK else "OFF")
+    print("[CONFIG] Working hours:", WORK_PERIOD)    
+    print("[CONFIG] Duration:",
+          f"{TEST_MAX_ROUNDS} passes" if TEST_MODE else "continuous")
+    print(f"[CONFIG] Pause between passes: {ALL_DAY_ROUND_INTERVAL_SECONDS:g} sec.")
     print()
     return True
 
@@ -162,7 +162,7 @@ def main():
 
     print(
         "[ALL DAY] "
-        "Даты наблюдения: "
+        "Observed dates: "
         + ", ".join(
             target.isoformat()
             for target in target_dates
@@ -174,7 +174,7 @@ def main():
     # within the main loop.
     print(
         "[ALL DAY] "
-        f"Всего дат для проверки: {len(target_dates)}"
+        f"Total dates to check: {len(target_dates)}"
     )
 
     # -------------------------------------------------
@@ -217,17 +217,17 @@ def main():
                 ).strip().lower()
 
             if primary_label in ("dash", "dash now"):
-                print("[DASH NOW DETECTED] Кнопка Dash доступна.")
+                print("[DASH NOW DETECTED] Dash button is available.")
                 notify_telegram(
                     "🚨 Dor_Bot: DASH NOW!\n"
                     "📍 Staten Island\n"
-                    "✅ Кнопка Dash доступна.\n"
-                    "🔒 Автоматический запуск смены выключен."
+                    "✅ Dash button is available.\n"
+                    "🔒 Automatic shift booking is disabled."
                 )
 
             if primary_label == "schedule":
                 calendar_button = dash_button
-                print("[STARTUP SCHEDULE] Основная кнопка Schedule найдена.")
+                print("[STARTUP SCHEDULE] Main Schedule button found.")
             else:
                 calendar_button = next(
                     (
@@ -250,7 +250,7 @@ def main():
                     x = (x1 + x2) // 2
                     y = (y1 + y2) // 2
 
-                    print("[STARTUP DASH] Открываем Schedule.")
+                    print("[STARTUP DASH] Opening Schedule.")
                     run_adb(
                         "shell", "input", "tap",
                         str(x), str(y)
@@ -262,13 +262,13 @@ def main():
                             "Scheduled"
                         )
                         if scheduled_button is not None:
-                            print("[STARTUP DASH OK] Schedule открыт.")
+                            print("[STARTUP DASH OK] Schedule opened.")
                             break
 
     if scheduled_button is None:
         print(
             "[WATCH AVAILABLE ERROR] "
-            "Вкладка Scheduled не найдена."
+            "Scheduled tab not found."
         )
         return
 
@@ -287,7 +287,7 @@ def main():
     for attempt in range(1, 6):
         print(
             "[ALL DAY SCHEDULED READY] "
-            f"Проверка {attempt}/5."
+            f"Check {attempt}/5."
         )
 
         if select_schedule_date(
@@ -301,7 +301,7 @@ def main():
     if not scheduled_ready:
         print(
             "[ALL DAY ERROR] "
-            "Scheduled не открылся корректно."
+            "Scheduled did not open correctly."
         )
         return
 
@@ -311,7 +311,7 @@ def main():
     for scheduled_date in target_dates:
         print(
             "[ALL DAY OCCUPIED] "
-            f"Проверяем Scheduled: {scheduled_date}"
+            f"Checking Scheduled: {scheduled_date}"
         )
 
         if not select_schedule_date(
@@ -319,14 +319,14 @@ def main():
         ):
             print(
                 "[ALL DAY OCCUPIED ERROR] "
-                f"Не удалось прочитать Scheduled "
-                f"для {scheduled_date}."
+                f"Failed to read Scheduled "
+                f"for {scheduled_date}."
             )
 
             print(
                 "[ALL DAY ERROR] "
-                "Запуск остановлен, чтобы не считать "
-                "непрочитанную дату пустой."
+                "Monitoring stopped to avoid treating "
+                "an unread date as empty."
             )
             return
 
@@ -357,7 +357,7 @@ def main():
             "[ALL DAY OCCUPIED] "
             f"{scheduled_date}: "
             f"{len(occupied_slots_by_date[scheduled_date])} "
-            "занятых интервалов."
+            "occupied intervals."
         )
 
     # Temporarily retain the legacy variable
@@ -372,7 +372,7 @@ def main():
 
     print(
         "[ALL DAY START] "
-        f"Возвращаем дату на {target_dates[0]}."
+        f"Returning to date {target_dates[0]}."
     )
 
     if not select_schedule_date(
@@ -380,31 +380,31 @@ def main():
     ):
         print(
             "[ALL DAY ERROR] "
-            "Не удалось вернуть первую дату."
+            "Failed to restore the first date."
         )
         return
 
     if not return_to_available():
         print(
             "[WATCH AVAILABLE ERROR] "
-            "Не удалось вернуться в Available "
-            "после чтения Scheduled."
+            "Failed to return to Available "
+            "after reading Scheduled."
         )
         return
 
     print(
         "[WATCH AVAILABLE] "
-        "Дата выбрана. Начинаем наблюдение."
+        "Date selected. Starting monitoring."
     )
     if PERFORM_CLICK:
         print(
             "[WATCH AVAILABLE MODE] "
-            "БОЕВОЙ режим: Save Dash будет нажиматься."
+            "LIVE mode: Save Dash will be clicked."
         )
     else:
         print(
             "[WATCH AVAILABLE MODE] "
-            "Dry-run: Save Dash НЕ нажимается."
+            "Dry run: Save Dash will NOT be clicked."
         )
     print()
 
@@ -431,7 +431,7 @@ def main():
         if fast_day is None:
             print(
                 "[FAST INIT ERROR] "
-                f"Не найдена дата {fast_date}."
+                f"Date not found: {fast_date}."
             )
             return
 
@@ -477,7 +477,7 @@ def main():
     if fast_capture_area is None:
         print(
             "[FAST INIT ERROR] "
-            "Не удалось определить область Available."
+            "Failed to determine the Available area."
         )
         return
 
@@ -495,7 +495,7 @@ def main():
 
     print(
         "[FAST INIT OK] "
-        "Fast ALL_DAY подготовлен."
+        "Fast ALL_DAY is ready."
     )
 
     rounds_started = 0
@@ -511,8 +511,8 @@ def main():
                     print()
                     print(
                         "[TEST COMPLETED] "
-                        f"Успешно завершено "
-                        f"{rounds_started} полных обходов."
+                        f"Successfully completed "
+                        f"{rounds_started} full passes."
                     )
                     return
 
@@ -521,7 +521,7 @@ def main():
                 if TEST_MODE:
                     print(
                         "[TEST ROUND] "
-                        f"Начинаем обход "
+                        f"Starting pass "
                         f"{rounds_started}/{TEST_MAX_ROUNDS}"
                     )
 
@@ -546,7 +546,7 @@ def main():
                 "[ALL DAY DATE] "
                 f"{time.strftime('%H:%M:%S')}."
                 f"{(time.time_ns() // 1_000_000) % 1000:03d} "
-                f"Проверяем {target_date}"
+                f"Checking {target_date}"
             )
 
             # Explicitly select the required date
@@ -653,14 +653,14 @@ def main():
                     print(
                         "[DATE VERIFY OK] "
                         f"{target_date}: "
-                        f"попытка {verify_attempt}/3"
+                        f"attempt {verify_attempt}/3"
                     )
                     break
 
                 print(
                     "[DATE VERIFY RETRY] "
                     f"{target_date}: "
-                    f"попытка {verify_attempt}/3"
+                    f"attempt {verify_attempt}/3"
                 )
 
                 if verify_attempt < 3:
@@ -684,8 +684,8 @@ def main():
                 print(
                     "[DATE VERIFY FAILED] "
                     f"{target_date}: "
-                    "Дата не переключилась. "
-                    "Останавливаем наблюдение."
+                    "Date did not switch. "
+                    "Stopping monitoring."
                 )
                 return
 
@@ -705,7 +705,7 @@ def main():
             if current_frame is None:
                 print(
                     "[FAST ERROR] "
-                    "Не удалось получить кадр."
+                    "Failed to get frame."
                 )
                 return
 
@@ -724,7 +724,7 @@ def main():
                 print(
                     "[FAST BASELINE] "
                     f"{target_date}: "
-                    "первый кадр, XML обязателен."
+                    "first frame, XML required."
                 )
 
             else:
@@ -740,8 +740,8 @@ def main():
 
                     print(
                         "[FAST DIFF] "
-                        "Кадры нельзя сравнить. "
-                        "Используем XML."
+                        "Frames cannot be compared. "
+                        "Using XML."
                     )
 
                 else:
@@ -778,7 +778,7 @@ def main():
                 print(
                     "[FAST ABNORMAL] "
                     f"Dark ratio={dark_ratio:.4f}. "
-                    "Требуется XML-проверка."
+                    "XML check required."
                 )
 
             # No visual changes detected:
@@ -790,7 +790,7 @@ def main():
                 should_scan_xml = True
                 print(
                     "[FAST PERIODIC XML] "
-                    f"{target_date}: резервная XML-проверка."
+                    f"{target_date}: backup XML check."
                 )
 
             if not should_scan_xml:
@@ -804,15 +804,15 @@ def main():
                 print(
                     "[FAST SKIP XML] "
                     f"{target_date}: "
-                    f"{cycle_elapsed:.3f} сек."
+                    f"{cycle_elapsed:.3f} sec."
                 )
 
                 if date_index == 0:
                     print(
                         "[ALL DAY ROUND] "
-                        "Все даты проверены. "
-                        f"Пауза "
-                        f"{ALL_DAY_ROUND_INTERVAL_SECONDS:.0f} сек."
+                        "All dates checked. "
+                        f"Pause "
+                        f"{ALL_DAY_ROUND_INTERVAL_SECONDS:.0f} sec."
                     )
 
                     time.sleep(
@@ -828,7 +828,7 @@ def main():
             print(
                 "[FAST XML TRIGGER] "
                 f"{target_date}: "
-                "экран изменился, проверяем XML."
+                "screen changed, checking XML."
             )
 
             # Retain the existing Retry and error-handling logic below.
@@ -841,12 +841,12 @@ def main():
                 print()
                 print(
                     "[WATCH ABNORMAL] "
-                    "Обнаружено ненормальное состояние "
-                    "экрана Schedule."
+                    "Abnormal state detected "
+                    "on Schedule screen."
                 )
                 print(
                     "[WATCH ABNORMAL] "
-                    "Refresh временно остановлен."
+                    "Refresh temporarily stopped."
                 )
 
                 # Use XML to verify whether DoorDash
@@ -859,7 +859,7 @@ def main():
 
                 print(
                     "[WATCH RETRY] "
-                    f"Состояние: {retry_state}"
+                    f"State: {retry_state}"
                 )
 
                 if (
@@ -868,15 +868,15 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY] "
-                        "Retry modal не подтверждён. "
-                        "Останавливаем watcher."
+                        "Retry modal not confirmed. "
+                        "Stopping watcher."
                     )
                     return
 
                 print(
                     "[WATCH RETRY] "
                     f"Cooldown "
-                    f"{RETRY_COOLDOWN_SECONDS:.0f} сек."
+                    f"{RETRY_COOLDOWN_SECONDS:.0f} sec."
                 )
 
                 # During cooldown, leave Schedule untouched
@@ -895,7 +895,7 @@ def main():
 
                 print(
                     "[WATCH RETRY RECHECK] "
-                    f"После cooldown: {retry_state}"
+                    f"After cooldown: {retry_state}"
                 )
 
                 # The error may have resolved on its own.
@@ -906,8 +906,8 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY RECHECK] "
-                        "Retry modal больше не подтверждён. "
-                        "Останавливаем watcher без клика."
+                        "Retry modal no longer confirmed. "
+                        "Stopping watcher without click."
                     )
                     return
 
@@ -921,7 +921,7 @@ def main():
                 if retry_button is None:
                     print(
                         "[WATCH RETRY ERROR] "
-                        "Кнопка Retry не найдена."
+                        "Retry button not found."
                     )
                     return
 
@@ -943,7 +943,7 @@ def main():
 
                 print(
                     "[WATCH RETRY] "
-                    "Retry нажата."
+                    "Retry pressed."
                 )
 
                 # Give DoorDash time to complete
@@ -960,7 +960,7 @@ def main():
 
                 print(
                     "[WATCH RETRY] "
-                    f"После Retry: "
+                    f"After Retry: "
                     f"{recovery_state}"
                 )
 
@@ -970,7 +970,7 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY OK] "
-                        "Schedule восстановился."
+                        "Schedule recovered."
                     )
 
                     # After recovery, confirm again
@@ -980,8 +980,8 @@ def main():
                     ):
                         print(
                             "[WATCH RETRY ERROR] "
-                            "Не удалось восстановить "
-                            "целевую дату."
+                            "Failed to recover "
+                            "target date."
                         )
                         return
 
@@ -996,12 +996,12 @@ def main():
 
                     print(
                         "[WATCH RETRY RESET] "
-                        "Эталоны FAST DIFF сброшены."
+                        "FAST DIFF references cleared."
                     )
 
                     print(
                         "[WATCH RETRY OK] "
-                        "Watcher продолжает работу."
+                        "Watcher continues."
                     )
 
                     continue
@@ -1012,19 +1012,18 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY BLOCKED] "
-                        "Ошибка после cooldown "
-                        "ещё сохраняется."
+                        "Error after cooldown "
+                        "still persists."
                     )
                     print(
                         "[WATCH RETRY BLOCKED] "
-                        "Watcher остановлен."
+                        "Watcher stopped."
                     )
                     return
 
                 print(
                     "[WATCH RETRY ERROR] "
-                    "После Retry получено "
-                    f"неожиданное состояние: "
+                    "After Retry unexpected state: "
                     f"{recovery_state}"
                 )
                 return
@@ -1035,8 +1034,8 @@ def main():
             if visual_state == "invalid":
                 print(
                     "[WATCH VISUAL] "
-                    "Кадру нельзя доверять. "
-                    "Используем XML fallback."
+                    "Frame cannot be trusted. "
+                    "Using XML fallback."
                 )
 
             xml_path = dump_ui()
@@ -1074,7 +1073,7 @@ def main():
             print(
                 "[WATCH CYCLE XML] "
                 f"Refresh + visual + XML: "
-                f"{cycle_elapsed:.3f} сек."
+                f"{cycle_elapsed:.3f} sec."
             )
 
             state = get_state_from_xml(
@@ -1109,12 +1108,12 @@ def main():
                     print()
                     print(
                         "[WATCH AVAILABLE HIT] "
-                        f"Найдено подходящих смен: "
+                        f"Found suitable shifts: "
                         f"{len(priority_slots)}"
                     )
                     print(
                         "[WATCH AVAILABLE HIT] "
-                        f"Scan: {cycle_elapsed:.3f} сек."
+                        f"Scan: {cycle_elapsed:.3f} sec."
                     )
 
                     # In monitor-only mode, only record
@@ -1123,8 +1122,8 @@ def main():
                     if not PERFORM_CLICK:
                         print(
                             "[WATCH MONITOR ONLY] "
-                            "Смена обнаружена. "
-                            "Клик и бронирование пропущены."
+                            "Shift detected. "
+                            "Click and booking skipped."
                         )
 
                     else:
@@ -1148,23 +1147,23 @@ def main():
                         if result:
                             print(
                                 "[WATCH AVAILABLE] "
-                                "Боевой цикл завершён. "
-                                "Продолжаем наблюдение."
+                                "Combat cycle completed. "
+                                "Continuing monitoring."
                             )
                         else:
                             print(
                                 "[WATCH AVAILABLE] "
-                                "Бронирование не завершено. "
-                                "Продолжаем наблюдение."
+                                "Booking not completed. "
+                                "Continuing monitoring."
                             )
 
 
                     if date_index == 0:
                         print(
                             "[ALL DAY ROUND] "
-                            "Все даты проверены. "
-                            f"Пауза "
-                            f"{ALL_DAY_ROUND_INTERVAL_SECONDS:.0f} сек."
+                            "All dates checked. "
+                            f"Pause "
+                            f"{ALL_DAY_ROUND_INTERVAL_SECONDS:.0f} sec."
                         )
                         time.sleep(
                             ALL_DAY_ROUND_INTERVAL_SECONDS
@@ -1183,15 +1182,15 @@ def main():
             else:
                 print(
                     "[WATCH AVAILABLE] "
-                    f"Экран изменился: {state}"
+                    f"Screen changed: {state}"
                 )
 
             if date_index == 0:
                 print(
                     "[ALL DAY ROUND] "
-                    f"Все даты проверены. "
-                    f"Пауза "
-                    f"{ALL_DAY_ROUND_INTERVAL_SECONDS:.0f} сек."
+                    f"All dates checked. "
+                    f"Pause "
+                    f"{ALL_DAY_ROUND_INTERVAL_SECONDS:.0f} sec."
                 )
 
                 time.sleep(
@@ -1206,12 +1205,12 @@ def main():
         print()
         print(
             "[WATCH AVAILABLE STOPPED] "
-            "Наблюдение остановлено."
+            "Monitoring stopped."
         )
 
         notify_telegram(
-            "🔴 Dor_Bot остановлен.\n"
-            "🛑 Мониторинг смен DoorDash завершён вручную."
+            "🔴 Dor_Bot stopped.\n"
+            "🛑 DoorDash shift monitoring ended manually."
         )
 
 if __name__ == "__main__":
@@ -1220,23 +1219,23 @@ if __name__ == "__main__":
     try:
         if choose_run_settings():
             notify_telegram(
-                "🟢 Dor_Bot запущен!\n"
-                "👀 Запускается мониторинг смен DoorDash."
+                "🟢 Dor_Bot started!\n"
+                "👀 DoorDash shift monitoring is starting."
             )
             main()
 
     except KeyboardInterrupt:
-        print("\n[WATCH AVAILABLE STOPPED] Наблюдение остановлено.")
+        print("\n[WATCH AVAILABLE STOPPED] Monitoring stopped.")
 
         notify_telegram(
-            "🔴 Dor_Bot остановлен.\n"
-            "🛑 Мониторинг DoorDash завершён вручную."
+            "🔴 Dor_Bot stopped.\n"
+            "🛑 DoorDash monitoring ended manually."
         )
 
     except Exception as exc:
         notify_telegram(
-            "⚠️ Dor_Bot — критическая ошибка!\n"
-            f"Тип ошибки: {type(exc).__name__}\n"
-            "Мониторинг аварийно завершился."
+            "⚠️ Dor_Bot — critical error!\n"
+            f"Error type: {type(exc).__name__}\n"
+            "Monitoring terminated unexpectedly."
         )
         raise

@@ -80,7 +80,7 @@ def parse_slot_interval(slot_text):
 
     if match is None:
         raise ValueError(
-            f"Не удалось разобрать смену: {slot_text}"
+            f"Could not parse shift: {slot_text}"
         )
 
     start_month_text = (
@@ -92,12 +92,12 @@ def parse_slot_interval(slot_text):
 
     if start_month_text not in RU_MONTHS:
         raise ValueError(
-            f"Неизвестный месяц: {start_month_text}"
+            f"Unknown month: {start_month_text}"
         )
 
     if end_month_text not in RU_MONTHS:
         raise ValueError(
-            f"Неизвестный месяц: {end_month_text}"
+            f"Unknown month: {end_month_text}"
         )
 
     start_month = RU_MONTHS[start_month_text]
@@ -139,8 +139,8 @@ def parse_slot_interval(slot_text):
 
         if end_meridiem_match is None:
             raise ValueError(
-                "Не удалось определить AM/PM "
-                f"для начала смены: {slot_text}"
+                "Could not determine AM/PM "
+                f"for shift start: {slot_text}"
             )
 
         start_time_text = (
@@ -206,7 +206,7 @@ def parse_slot_interval(slot_text):
 
     if end_datetime <= start_datetime:
         raise ValueError(
-            "Конец смены должен быть позже начала: "
+            "Shift end must be later than start: "
             f"{slot_text}"
         )
 
@@ -234,7 +234,7 @@ def bounds_center(bounds):
 
     if len(numbers) != 4:
         raise ValueError(
-            f"Некорректные bounds: {bounds}"
+            f"Invalid bounds: {bounds}"
         )
 
     left, top, right, bottom = numbers
@@ -345,7 +345,7 @@ def select_schedule_date(target_date, max_attempts=3):
         target_date = date.fromisoformat(target_date)
 
     print(
-        f"[SELECT DATE] Выбираем дату "
+        f"[SELECT DATE] Selecting date "
         f"{target_date:%Y-%m-%d}."
     )
 
@@ -359,21 +359,21 @@ def select_schedule_date(target_date, max_attempts=3):
         if day is None:
             print(
                 "[SELECT DATE ERROR] "
-                "Нужный день не найден в календаре."
+                "Required day not found in the calendar."
             )
             return False
 
         if day["checked"]:
             print(
                 "[SELECT DATE OK] "
-                "Нужная дата уже выбрана."
+                "Required date is already selected."
             )
             return True
 
         x, y = bounds_center(day["bounds"])
 
         print(
-            f"[SELECT DATE] Попытка "
+            f"[SELECT DATE] Attempt "
             f"{attempt}/{max_attempts}: "
             f"tap {x},{y}"
         )
@@ -403,13 +403,13 @@ def select_schedule_date(target_date, max_attempts=3):
     if day and day["checked"]:
         print(
             "[SELECT DATE OK] "
-            "Дата успешно выбрана."
+            "Date selected successfully."
         )
         return True
 
     print(
         "[SELECT DATE ERROR] "
-        "Не удалось подтвердить выбранную дату."
+        "Could not confirm the selected date."
     )
 
     return False
@@ -440,14 +440,14 @@ def refresh_schedule_date(
     if target_day is None:
         print(
             "[REFRESH DATE ERROR] "
-            "Целевая дата не найдена."
+            "Target date not found."
         )
         return False
 
     if not target_day["checked"]:
         print(
             "[REFRESH DATE ERROR] "
-            "Целевая дата сейчас не выбрана."
+            "Target date is not currently selected."
         )
         return False
 
@@ -472,7 +472,7 @@ def refresh_schedule_date(
     if neighbor_day is None:
         print(
             "[REFRESH DATE ERROR] "
-            "Соседняя дата не найдена."
+            "Adjacent date not found."
         )
         return False
 
@@ -534,13 +534,13 @@ def refresh_schedule_date(
     except OSError as error:
         print(
             "[REFRESH DATE ERROR] "
-            f"Не удалось выполнить переключение дат: {error}"
+            f"Could not switch dates: {error}"
         )
         return False
 
     print(
         "[REFRESH DATE OK] "
-        "Переключение дат выполнено."
+        "Date switch completed."
     )
 
     return True
@@ -785,7 +785,7 @@ def extract_scheduled_slots(
                     pass
 
             raise ValueError(
-                f"Не удалось разобрать время: {value}"
+                f"Could not parse time: {value}"
             )
 
         start_time = parse_time(
@@ -824,7 +824,7 @@ def extract_scheduled_slots(
 
     print(
         "[SCHEDULED SLOTS] "
-        f"Найдено занятых смен: {len(slots)}"
+        f"Scheduled shifts found: {len(slots)}"
     )
 
     for index, slot in enumerate(
@@ -974,7 +974,7 @@ def choose_best_slot(
     if not candidates:
         print(
             "[BEST SLOT] "
-            "Подходящих смен не найдено."
+            "No suitable shifts found."
         )
         return None
 
@@ -986,19 +986,19 @@ def choose_best_slot(
     best = candidates[0]
 
     print(
-        "[BEST SLOT] Исходная смена: "
+        "[BEST SLOT] Original shift: "
         f"{best['slot']['text']}"
     )
 
     print(
-        "[BEST SLOT] Бронируем: "
+        "[BEST SLOT] Booking: "
         f"{best['booking_start']} -> "
         f"{best['booking_end']}"
     )
 
     print(
-        "[BEST SLOT] Длительность: "
-        f"{best['duration_seconds'] / 3600:.1f} ч."
+        "[BEST SLOT] Duration: "
+        f"{best['duration_seconds'] / 3600:.1f} hr"
     )
 
     return best
@@ -1069,7 +1069,7 @@ def get_priority_work_slots(
         ):
             print(
                 "[WORK SLOT SKIP] "
-                f"Пересечение с Scheduled: "
+                f"Overlaps with Scheduled: "
                 f"{slot['text']}"
             )
             continue
@@ -1106,7 +1106,7 @@ def get_priority_work_slots(
     if eligible:
         print(
             f"[WORK SLOTS] "
-            f"Подходящих смен: {len(eligible)}"
+            f"Suitable shifts: {len(eligible)}"
         )
 
     for index, slot in enumerate(
@@ -1120,7 +1120,7 @@ def get_priority_work_slots(
         print(
             f"[PRIORITY {index}] "
             f"{slot['start']} -> {slot['end']} "
-            f"({hours:.1f} ч.)"
+            f"({hours:.1f} hr)"
         )
 
     return eligible
@@ -1143,7 +1143,7 @@ def open_slot(
     )
 
     print(
-        "[OPEN SLOT] Выбрана смена: "
+        "[OPEN SLOT] Selected shift: "
         f"{slot['text']}"
     )
 
@@ -1171,13 +1171,13 @@ def open_slot(
         except OSError as error:
             print(
                 "[OPEN SLOT ERROR] "
-                f"Не удалось запустить ADB tap: {error}"
+                f"Could not start ADB tap: {error}"
             )
             return False
 
         print(
             "[OPEN SLOT FAST] "
-            "Асинхронный tap отправлен."
+            "Asynchronous tap sent."
         )
         return True
 
@@ -1204,7 +1204,7 @@ def open_slot(
     ) as error:
         print(
             "[OPEN SLOT ERROR] "
-            f"Не удалось открыть смену: {error}"
+            f"Could not open shift: {error}"
         )
         return False
 
@@ -1216,20 +1216,20 @@ def open_slot(
         state = get_current_state()
 
         print(
-            f"[OPEN SLOT] Проверка "
+            f"[OPEN SLOT] Check "
             f"{attempt}/{max_attempts}: {state}"
         )
 
         if state == STATE_SCHEDULE_SLOT_DETAILS:
             print(
                 "[OPEN SLOT OK] "
-                "Форма смены успешно открыта."
+                "Shift form opened successfully."
             )
             return True
 
     print(
         "[OPEN SLOT ERROR] "
-        "Форма смены не была подтверждена."
+        "Shift form could not be confirmed."
     )
 
     return False
@@ -1262,15 +1262,15 @@ def open_available_slot(
     if not slots:
         print(
             "[OPEN SLOT] "
-            "Доступные смены не найдены."
+            "No available shifts found."
         )
         return None
 
     if slot_number < 1 or slot_number > len(slots):
         print(
             "[OPEN SLOT ERROR] "
-            f"Запрошена смена №{slot_number}, "
-            f"но найдено только {len(slots)}."
+            f"Shift #{slot_number} requested, "
+            f"but only {len(slots)} found."
         )
         return None
 
@@ -1281,7 +1281,7 @@ def open_available_slot(
     )
 
     print(
-        f"[OPEN SLOT] Смена №{slot_number}: "
+        f"[OPEN SLOT] Shift #{slot_number}: "
         f"{slot['text']}"
     )
 
@@ -1305,7 +1305,7 @@ def open_available_slot(
     if result.returncode != 0:
         print(
             "[OPEN SLOT ERROR] "
-            "ADB tap завершился ошибкой."
+            "ADB tap failed."
         )
         return None
 
@@ -1317,21 +1317,21 @@ def open_available_slot(
         state = get_current_state()
 
         print(
-            f"[OPEN SLOT] Проверка "
+            f"[OPEN SLOT] Check "
             f"{attempt}/{max_attempts}: {state}"
         )
 
         if state == STATE_SCHEDULE_SLOT_DETAILS:
             print(
                 "[OPEN SLOT OK] "
-                "Форма смены успешно открыта."
+                "Shift form opened successfully."
             )
             return slot
 
     print(
         "[OPEN SLOT ERROR] "
-        "После нажатия форма смены "
-        "не была подтверждена."
+        "Shift form could not be confirmed "
+        "after tapping."
     )
 
     return None

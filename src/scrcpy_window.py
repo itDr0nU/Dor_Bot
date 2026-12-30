@@ -113,7 +113,7 @@ def click_scrcpy_android_point(
     if window is None:
         print(
             "[SCRCPY CLICK ERROR] "
-            "Окно scrcpy не найдено."
+            "scrcpy window not found."
         )
         return False
 
@@ -132,7 +132,7 @@ def click_scrcpy_android_point(
     ):
         print(
             "[SCRCPY CLICK ERROR] "
-            "Некорректный размер окна scrcpy."
+            "Invalid scrcpy window size."
         )
         return False
 

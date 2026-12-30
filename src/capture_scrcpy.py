@@ -16,7 +16,7 @@ CAPTURES_DIR = PROJECT_ROOT / "captures"
 window = find_scrcpy_window()
 
 if window is None:
-    print('[NOT FOUND] Рабочее окно scrcpy не найдено.')
+    print('[NOT FOUND] Active scrcpy window not found.')
     raise SystemExit(1)
 
 

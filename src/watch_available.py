@@ -69,14 +69,14 @@ def main():
 
     print(
         "[WATCH AVAILABLE] "
-        f"Целевая дата: {target_date}"
+        f"Target date: {target_date}"
     )
 
     # Select the required date once automatically.
     if not select_schedule_date(target_date):
         print(
             "[WATCH AVAILABLE ERROR] "
-            "Не удалось выбрать целевую дату."
+            "Failed to select target date."
         )
         return
 
@@ -93,7 +93,7 @@ def main():
     if scheduled_button is None:
         print(
             "[WATCH AVAILABLE ERROR] "
-            "Вкладка Scheduled не найдена."
+            "Scheduled tab not found."
         )
         return
 
@@ -124,12 +124,12 @@ def main():
 
         print(
             "[WATCH OCCUPIED] "
-            "Забронированных смен не найдено."
+            "No booked shifts found."
         )
 
     print(
         "[WATCH OCCUPIED] "
-        f"Занятых интервалов в памяти: "
+        f"Occupied intervals in memory: "
         f"{len(occupied_slots)}"
     )
 
@@ -138,24 +138,24 @@ def main():
     if not return_to_available():
         print(
             "[WATCH AVAILABLE ERROR] "
-            "Не удалось вернуться в Available "
-            "после чтения Scheduled."
+            "Failed to return to Available "
+            "after reading Scheduled."
         )
         return
 
     print(
         "[WATCH AVAILABLE] "
-        "Дата выбрана. Начинаем наблюдение."
+        "Date selected. Starting monitoring."
     )
     if PERFORM_CLICK:
         print(
             "[WATCH AVAILABLE MODE] "
-            "БОЕВОЙ режим: Save Dash будет нажиматься."
+            "Live mode: Save Dash will be tapped."
         )
     else:
         print(
             "[WATCH AVAILABLE MODE] "
-            "Dry-run: Save Dash НЕ нажимается."
+            "Dry-run: Save Dash will not be tapped."
         )
     print()
 
@@ -174,13 +174,13 @@ def main():
                 print()
                 print(
                     "[WATCH BURST] "
-                    f"Выполнено {burst_cycles} "
-                    "быстрых циклов."
+                    f"Completed {burst_cycles} "
+                    "fast cycles."
                 )
                 print(
                     "[WATCH BURST] "
-                    f"Пауза "
-                    f"{BURST_COOLDOWN_SECONDS:.0f} сек."
+                    f"Pausing for "
+                    f"{BURST_COOLDOWN_SECONDS:.0f} seconds."
                 )
 
                 time.sleep(
@@ -191,7 +191,7 @@ def main():
 
                 print(
                     "[WATCH BURST] "
-                    "Продолжаем наблюдение."
+                    "Monitoring continues."
                 )
             cycle_started = time.perf_counter()
 
@@ -201,7 +201,7 @@ def main():
             ):
                 print(
                     "[WATCH AVAILABLE ERROR] "
-                    "Refresh даты не выполнен."
+                    "Date refresh failed."
                 )
                 return
 
@@ -220,7 +220,7 @@ def main():
             if visual_state == "empty":
                 print(
                     "[WATCH COMBAT XML] "
-                    "Visual показал empty → проверяем XML."
+                    "Visual check reported empty → verifying with XML."
                 )
                 visual_state = "invalid"
 
@@ -235,8 +235,8 @@ def main():
             ):
                 print(
                     "[WATCH PASSIVE] "
-                    f"Локально наблюдаем экран "
-                    f"{PASSIVE_INTERVAL_SECONDS:.0f} сек."
+                    f"Monitoring the screen locally for "
+                    f"{PASSIVE_INTERVAL_SECONDS:.0f} seconds."
                 )
 
                 passive_deadline = (
@@ -257,7 +257,7 @@ def main():
                     if visual_state != "empty":
                         print(
                             "[WATCH PASSIVE CHANGE] "
-                            f"Обнаружено: {visual_state}"
+                            f"Detected: {visual_state}"
                         )
                         break
 
@@ -269,12 +269,12 @@ def main():
                 print()
                 print(
                     "[WATCH ABNORMAL] "
-                    "Обнаружено ненормальное состояние "
-                    "экрана Schedule."
+                    "Abnormal Schedule screen state "
+                    "detected."
                 )
                 print(
                     "[WATCH ABNORMAL] "
-                    "Refresh временно остановлен."
+                    "Refreshing temporarily paused."
                 )
 
                 # Use XML to verify whether DoorDash
@@ -287,7 +287,7 @@ def main():
 
                 print(
                     "[WATCH RETRY] "
-                    f"Состояние: {retry_state}"
+                    f"State: {retry_state}"
                 )
 
                 if (
@@ -296,15 +296,15 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY] "
-                        "Retry modal не подтверждён. "
-                        "Останавливаем watcher."
+                        "Retry modal not confirmed. "
+                        "Stopping watcher."
                     )
                     return
 
                 print(
                     "[WATCH RETRY] "
-                    f"Cooldown "
-                    f"{RETRY_COOLDOWN_SECONDS:.0f} сек."
+                    f"Cooldown: "
+                    f"{RETRY_COOLDOWN_SECONDS:.0f} seconds."
                 )
 
                 # During cooldown, leave Schedule untouched
@@ -323,7 +323,7 @@ def main():
                 if retry_button is None:
                     print(
                         "[WATCH RETRY ERROR] "
-                        "Кнопка Retry не найдена."
+                        "Retry button not found."
                     )
                     return
 
@@ -345,7 +345,7 @@ def main():
 
                 print(
                     "[WATCH RETRY] "
-                    "Retry нажата."
+                    "Retry tapped."
                 )
 
                 # Give DoorDash time to complete
@@ -362,7 +362,7 @@ def main():
 
                 print(
                     "[WATCH RETRY] "
-                    f"После Retry: "
+                    f"After Retry: "
                     f"{recovery_state}"
                 )
 
@@ -372,7 +372,7 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY OK] "
-                        "Schedule восстановился."
+                        "Schedule recovered."
                     )
 
                     # After recovery, verify again
@@ -382,8 +382,8 @@ def main():
                     ):
                         print(
                             "[WATCH RETRY ERROR] "
-                            "Не удалось восстановить "
-                            "целевую дату."
+                            "Failed to restore "
+                            "target date."
                         )
                         return
 
@@ -393,7 +393,7 @@ def main():
 
                     print(
                         "[WATCH RETRY OK] "
-                        "Watcher продолжает работу."
+                        "Watcher will continue running."
                     )
 
                     continue
@@ -404,19 +404,17 @@ def main():
                 ):
                     print(
                         "[WATCH RETRY BLOCKED] "
-                        "Ошибка после cooldown "
-                        "ещё сохраняется."
+                        "Error persists after cooldown."
                     )
                     print(
                         "[WATCH RETRY BLOCKED] "
-                        "Watcher остановлен."
+                        "Watcher stopped."
                     )
                     return
 
                 print(
                     "[WATCH RETRY ERROR] "
-                    "После Retry получено "
-                    f"неожиданное состояние: "
+                    "Unexpected state after Retry: "
                     f"{recovery_state}"
                 )
                 return
@@ -431,7 +429,7 @@ def main():
                 print(
                     "[WATCH CYCLE FAST] "
                     f"Refresh + passive watch: "
-                    f"{cycle_elapsed:.3f} сек."
+                    f"{cycle_elapsed:.3f} seconds."
                 )
 
                 if (
@@ -449,8 +447,8 @@ def main():
             if visual_state == "invalid":
                 print(
                     "[WATCH VISUAL] "
-                    "Кадру нельзя доверять. "
-                    "Используем XML fallback."
+                    "Frame is unreliable. "
+                    "Using XML fallback."
                 )
 
             xml_path = dump_ui()
@@ -463,7 +461,7 @@ def main():
             print(
                 "[WATCH CYCLE XML] "
                 f"Refresh + visual + XML: "
-                f"{cycle_elapsed:.3f} сек."
+                f"{cycle_elapsed:.3f} seconds."
             )
 
             state = get_state_from_xml(
@@ -488,12 +486,12 @@ def main():
                     print()
                     print(
                         "[WATCH AVAILABLE HIT] "
-                        f"Найдено подходящих смен: "
+                        f"Suitable shifts found: "
                         f"{len(priority_slots)}"
                     )
                     print(
                         "[WATCH AVAILABLE HIT] "
-                        f"Scan: {cycle_elapsed:.3f} сек."
+                        f"Scan: {cycle_elapsed:.3f} seconds."
                     )
 
                     # Pass the already fresh list.
@@ -517,7 +515,7 @@ def main():
                     if not PERFORM_CLICK:
                         print(
                             "[WATCH AVAILABLE] "
-                            "Dry-run завершён."
+                            "Dry-run complete."
                         )
                         return
 
@@ -526,14 +524,14 @@ def main():
                     if result:
                         print(
                             "[WATCH AVAILABLE] "
-                            "Боевой цикл завершён. "
-                            "Продолжаем наблюдение."
+                            "Live cycle complete. "
+                            "Continuing monitoring."
                         )
                     else:
                         print(
                             "[WATCH AVAILABLE] "
-                            "Бронирование не завершено. "
-                            "Продолжаем наблюдение."
+                            "Booking incomplete. "
+                            "Continuing monitoring."
                         )
 
                     continue
@@ -544,7 +542,7 @@ def main():
             else:
                 print(
                     "[WATCH AVAILABLE] "
-                    f"Экран изменился: {state}"
+                    f"Screen changed: {state}"
                 )
 
             time.sleep(POLL_INTERVAL)
@@ -553,7 +551,7 @@ def main():
         print()
         print(
             "[WATCH AVAILABLE STOPPED] "
-            "Наблюдение остановлено."
+            "Monitoring stopped."
         )
 
 

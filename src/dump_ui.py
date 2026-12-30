@@ -30,8 +30,8 @@ def run_adb(*args):
     started = time.perf_counter()
     if ADB_PATH is None:
         raise FileNotFoundError(
-            "ADB не найден. Установите Android Platform Tools "
-            "и добавьте adb в PATH."
+            "ADB was not found. Install Android Platform Tools "
+            "and add adb to PATH."
         )
     command = [str(ADB_PATH), *args]
 
@@ -48,7 +48,7 @@ def run_adb(*args):
         print(
             "[ADB TIMEOUT] "
             f"{' '.join(args)}: "
-            "превышено 10 секунд."
+            "exceeded 10 seconds."
         )
         raise RuntimeError(
             "ADB command timed out"
@@ -59,7 +59,7 @@ def run_adb(*args):
     print(
         "[ADB EXEC] "
         f"{' '.join(args)}: "
-        f"{elapsed:.3f} сек."
+        f"{elapsed:.3f} sec."
     )
 
     if result.returncode != 0:

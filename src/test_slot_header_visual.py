@@ -16,7 +16,7 @@ def measure_header():
     window = find_scrcpy_window()
 
     if window is None:
-        print("[HEADER TEST] scrcpy не найден.")
+        print("[HEADER TEST] scrcpy not found.")
         return
 
     hwnd, _ = window
@@ -41,9 +41,9 @@ def measure_header():
 
     pixels = np.asarray(shot)[:, :, :3]
 
-    print("[HEADER TEST] Размер:", shot.width, shot.height)
-    print("[HEADER TEST] Средняя яркость:", round(float(pixels.mean()), 2))
-    print("[HEADER TEST] Разброс:", round(float(pixels.std()), 2))
+    print("[HEADER TEST] Size:", shot.width, shot.height)
+    print("[HEADER TEST] Mean brightness:", round(float(pixels.mean()), 2))
+    print("[HEADER TEST] Standard deviation:", round(float(pixels.std()), 2))
 
 def is_slot_details_visual():
     """
