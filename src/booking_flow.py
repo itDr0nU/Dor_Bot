@@ -580,6 +580,7 @@ def book_all_work_slots(
     max_cycles=20,
     initial_slots=None,
     occupied_slots=None,
+    work_period="DAY",
 ):
     """
     Бронирует все подходящие смены на target_date.
@@ -690,6 +691,7 @@ def book_all_work_slots(
             slots,
             target_date,
             occupied_slots=occupied_slots,
+            work_period=work_period,
         )
 
         # Смены, которые уже получили Something went wrong

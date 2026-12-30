@@ -59,6 +59,7 @@ TEST_MODE = True  # Устанавливается через меню при з
 TEST_MAX_ROUNDS = 15
 ALL_DAY_DATE_INTERVAL_SECONDS = 0.0
 ALL_DAY_ROUND_INTERVAL_SECONDS = 5.0
+WORK_PERIOD = "DAY"
 PERFORM_CLICK = False  # По умолчанию бронирование выключено.
 MAX_BOOKING_CYCLES = 20
 RETRY_COOLDOWN_SECONDS = 120.0
@@ -66,7 +67,7 @@ RETRY_COOLDOWN_SECONDS = 120.0
 
 def choose_run_settings():
     """Интерактивная конфигурация одного запуска без редактирования .py."""
-    global ALL_DAY_OFFSETS, PERFORM_CLICK, TEST_MODE
+    global ALL_DAY_OFFSETS, PERFORM_CLICK, TEST_MODE, WORK_PERIOD
 
     def ask(question, choices, default):
         while True:
@@ -77,16 +78,28 @@ def choose_run_settings():
                 return answer
             print("[MENU] Введи номер из предложенных вариантов.")
 
-    print("\n========================================")
-    print("  DOR_BOT 1.0 — ВЫБОР РЕЖИМА")
+    print("  DOR_BOT — ВЫБОР РЕЖИМА")
     print("========================================")
-    print("1 — ALL DAY 0: смены на сегодня")
-    print("2 — FAST DROP: смены на +3 дня")
-    mode = ask("Режим [1]: ", {"1", "2"}, "1")
+    print("1 — TODAY: сегодня")
+    print("2 — FAST DROP: через 3 дня")
+    print("3 — MULTI DAY: сегодня, завтра, послезавтра")
+    mode = ask("Режим [1]: ", {"1", "2", "3"}, "1")
 
     print("\n1 — Наблюдать (без бронирования)")
     print("2 — Бронировать подходящие смены")
     booking = ask("Действие [1]: ", {"1", "2"}, "1")
+    
+    print("\nWORK SCHEDULE")
+    print("1 — DAY: 12 PM – 12 AM")
+    print("2 — NIGHT: 12 AM – 12 PM")
+    print("3 — ANY TIME: все смены")
+
+    period = ask("Рабочее время [1]: ", {"1", "2", "3"}, "1")
+    WORK_PERIOD = {
+        "1": "DAY",
+        "2": "NIGHT",
+        "3": "ANY TIME",
+    }[period]
 
     print("\n1 — Тест: 15 полных обходов")
     print("2 — Непрерывно, до Ctrl+C")
@@ -101,12 +114,18 @@ def choose_run_settings():
             print("[MENU] Бронирование не подтверждено. Запуск отменён.")
             return False
 
-    ALL_DAY_OFFSETS = (0,) if mode == "1" else (3,)
+    ALL_DAY_OFFSETS = {
+        "1": (0,),
+        "2": (3,),
+        "3": (0, 1, 2),
+    }[mode]
     PERFORM_CLICK = booking == "2"
     TEST_MODE = duration == "1"
 
-    print("\n[CONFIG] Режим:", "ALL DAY 0" if mode == "1" else "FAST DROP +3")
+    mode_names = {"1": "TODAY", "2": "FAST DROP +3", "3": "MULTI DAY 0–2"}
+    print("\n[CONFIG] Режим:", mode_names[mode])
     print("[CONFIG] Бронирование:", "ВКЛ" if PERFORM_CLICK else "ВЫКЛ")
+    print("[CONFIG] Рабочее время:", WORK_PERIOD)    
     print("[CONFIG] Продолжительность:",
           f"{TEST_MAX_ROUNDS} обходов" if TEST_MODE else "непрерывно")
     print(f"[CONFIG] Пауза между обходами: {ALL_DAY_ROUND_INTERVAL_SECONDS:g} сек.")
@@ -115,8 +134,8 @@ def choose_run_settings():
 
 
 def single_date_refresh_neighbor(target_date):
-    """Для сегодняшней даты переключаемся на завтра; для +3 — накануне."""
-    if ALL_DAY_OFFSETS == (0,):
+    """Выбираем соседнюю дату для обновления Schedule."""
+    if target_date == date.today():
         return target_date + timedelta(days=1)
     return target_date - timedelta(days=1)
 
@@ -1084,6 +1103,7 @@ def main():
                     slots,
                     target_date,
                     occupied_slots=occupied_slots,
+                    work_period=WORK_PERIOD
                 )
 
                 if priority_slots:
@@ -1119,6 +1139,7 @@ def main():
                             max_cycles=MAX_BOOKING_CYCLES,
                             initial_slots=slots,
                             occupied_slots=occupied_slots,
+                            work_period=WORK_PERIOD
                         )
 
                         print(

@@ -1008,6 +1008,7 @@ def get_priority_work_slots(
     slots,
     target_date,
     occupied_slots=None,
+    work_period="DAY",
 ):
     """
     Оставляет только смены,
@@ -1028,14 +1029,30 @@ def get_priority_work_slots(
             target_date
         )
 
+    work_windows = {
+        "DAY": ("12:00 PM", "12:00 AM", 1),
+        "NIGHT": ("12:00 AM", "12:00 PM", 0),
+        "ANY TIME": ("12:00 AM", "12:00 AM", 1),
+    }
+
+    if work_period not in work_windows:
+        raise ValueError(f"Unknown work period: {work_period}")
+
+    start_time, end_time, end_day_offset = work_windows[work_period]
+
     work_start = datetime.combine(
         target_date,
-        parse_clock_time("12:00 PM"),
+        parse_clock_time(start_time),
     )
 
     work_end = datetime.combine(
-        target_date + timedelta(days=1),
-        parse_clock_time("12:00 AM"),
+        target_date + timedelta(days=end_day_offset),
+        parse_clock_time(end_time),
+    )
+
+    print(
+        f"[WORK PERIOD] {work_period}: "
+        f"{work_start} -> {work_end}"
     )
 
     eligible = []
