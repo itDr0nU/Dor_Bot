@@ -6,6 +6,12 @@ Dor_Bot is a personal software development project that monitors available deliv
 
 The project combines Python, Android Debug Bridge (ADB), scrcpy, XML-based UI inspection, screen analysis, and Telegram notifications.
 
+## 🎬 Live Demonstration
+
+![Dor_Bot Live Demo](assets/Dor_Bot_Demo.gif)
+
+Real-time shift detection, automated booking, and booking confirmation.
+
 ## Features
 
 - Monitor available DoorDash shifts.
