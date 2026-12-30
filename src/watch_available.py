@@ -36,32 +36,31 @@ PERFORM_CLICK = True
 MAX_BOOKING_CYCLES = 20
 RETRY_COOLDOWN_SECONDS = 120.0
 
-# Ограничиваем количество быстрых refresh подряд.
-# По живому тесту ошибка появилась примерно
-# после 15 быстрых циклов, поэтому начинаем
-# консервативно с 5.
+# Limit the number of consecutive fast refresh operations.
+# Live testing showed an error after roughly
+# 15 fast cycles, so the initial limit is conservative at 5.
 BURST_MAX_CYCLES = 5
 
-# Пауза между сериями быстрых refresh.
-# Значение пока экспериментальное.
+# Pause between fast-refresh series.
+# This value is still experimental.
 BURST_COOLDOWN_SECONDS = 30.0
 
-# Режим наблюдения:
-# "passive" — спокойный поиск в течение дня;
-# "burst"   — быстрый поиск в коротком drop-window.
+# Watch mode:
+# "passive" — steady search throughout the day;
+# "burst"   — fast search inside a short drop window.
 WATCH_MODE = "burst"
 
-# Пауза между refresh в обычном дневном режиме.
+# Pause between refreshes in passive mode.
 PASSIVE_INTERVAL_SECONDS = 8.0
 
 def main():
     """
-    Быстрый watcher появления подходящих смен.
+    Quickly watches for suitable shifts.
 
-    ВАЖНО:
-    пока этот watcher сам не выполняет refresh DoorDash.
-    Он отслеживает изменения уже открытого экрана Available.
-    Механизм refresh добавим отдельно после тестов.
+    IMPORTANT:
+    this watcher does not currently refresh DoorDash itself.
+    It monitors changes to an already open Available screen.
+    The refresh mechanism may be added separately after testing.
     """
 
     target_date = date.today() + timedelta(
@@ -73,7 +72,7 @@ def main():
         f"Целевая дата: {target_date}"
     )
 
-    # Один раз автоматически выбираем нужную дату.
+    # Select the required date once automatically.
     if not select_schedule_date(target_date):
         print(
             "[WATCH AVAILABLE ERROR] "
@@ -82,9 +81,9 @@ def main():
         return
 
     # -------------------------------------------------
-    # Один раз читаем уже забронированные Scheduled.
-    # Это выполняется только при запуске watcher,
-    # поэтому горячий цикл не замедляется.
+    # Read already booked Scheduled shifts once.
+    # This runs only at watcher startup,
+    # so the hot loop is not slowed down.
     # -------------------------------------------------
 
     scheduled_button = find_clickable_by_text(
@@ -120,7 +119,7 @@ def main():
             target_date,
         )
     else:
-        # Scheduled может быть пустым.
+        # Scheduled may be empty.
         occupied_slots = []
 
         print(
@@ -134,8 +133,8 @@ def main():
         f"{len(occupied_slots)}"
     )
 
-    # Возвращаемся обратно в Available
-    # перед запуском быстрого watcher.
+    # Return to Available
+    # before starting the fast watcher.
     if not return_to_available():
         print(
             "[WATCH AVAILABLE ERROR] "
@@ -160,9 +159,8 @@ def main():
         )
     print()
 
-    # Первый XML нужен как исходная карта календаря.
-    # В следующих циклах будем переиспользовать
-    # свежий XML предыдущего scan.
+    # The first XML provides the initial calendar map.
+    # Later cycles reuse the fresh XML from the previous scan.
     xml_path = dump_ui()
 
     burst_cycles = 0
@@ -210,16 +208,15 @@ def main():
             if WATCH_MODE == "burst":
                 burst_cycles += 1
 
-            # Сначала делаем очень быструю
-            # визуальную проверку через scrcpy.
+            # First, perform a very fast
+            # visual check through scrcpy.
             visual_state = (
                 detect_available_visual()
             )
 
-            # В боевом режиме не доверяем visual "empty".
-            # Реальные Available-карточки уже давали
-            # false-negative, поэтому заставляем код
-            # перепроверить экран через XML.
+            # In combat mode, do not trust a visual "empty" result.
+            # Real Available cards have previously caused false negatives,
+            # so force an XML recheck.
             if visual_state == "empty":
                 print(
                     "[WATCH COMBAT XML] "
@@ -227,11 +224,11 @@ def main():
                 )
                 visual_state = "invalid"
 
-            # В PASSIVE-режиме после server refresh
-            # не спим вслепую. Пока ждём следующий
-            # refresh, локально наблюдаем scrcpy.
+            # In PASSIVE mode after a server refresh,
+            # do not sleep blindly. While waiting for the next refresh,
+            # monitor scrcpy locally.
             #
-            # Это не создаёт новых запросов к DoorDash.
+            # This does not create additional DoorDash requests.
             if (
                 WATCH_MODE == "passive"
                 and visual_state == "empty"
@@ -423,8 +420,8 @@ def main():
                     f"{recovery_state}"
                 )
                 return
-            # Если карточек нет — дорогой dump_ui()
-            # вообще не выполняем.
+            # If no cards are present, skip
+            # the expensive dump_ui() call.
             if visual_state == "empty":
                 cycle_elapsed = (
                     time.perf_counter()
@@ -447,9 +444,8 @@ def main():
 
                 continue
 
-            # Если увидели карточки или визуальному
-            # кадру нельзя доверять, выполняем
-            # нормальный XML scan.
+            # If cards are visible or the visual frame cannot be trusted,
+            # perform a normal XML scan.
             if visual_state == "invalid":
                 print(
                     "[WATCH VISUAL] "
@@ -500,9 +496,9 @@ def main():
                         f"Scan: {cycle_elapsed:.3f} сек."
                     )
 
-                    # Передаём УЖЕ СВЕЖИЙ список.
-                    # book_all_work_slots не делает
-                    # повторный первый dump_ui().
+                    # Pass the already fresh list.
+                    # book_all_work_slots does not perform
+                    # a repeated first dump_ui().
                     result = book_all_work_slots(
                         target_date,
                         perform_click=PERFORM_CLICK,
@@ -516,9 +512,8 @@ def main():
                         f"{result}"
                     )
 
-                    # В dry-run после первой проверки
-                    # останавливаемся, чтобы ничего лишнего
-                    # автоматически не открывать.
+                    # In dry-run mode, stop after the first check
+                    # to avoid automatically opening anything extra.
                     if not PERFORM_CLICK:
                         print(
                             "[WATCH AVAILABLE] "
@@ -526,8 +521,8 @@ def main():
                         )
                         return
 
-                    # В боевом режиме после обработки
-                    # текущих смен продолжаем наблюдение.
+                    # In combat mode, continue watching
+                    # after processing the current shifts.
                     if result:
                         print(
                             "[WATCH AVAILABLE] "

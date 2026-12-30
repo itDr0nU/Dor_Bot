@@ -51,22 +51,22 @@ from scrcpy_window import (
     click_scrcpy_android_point,
 )
 
-ALL_DAY_OFFSETS = (3,)  # Устанавливается через меню при запуске.
+ALL_DAY_OFFSETS = (3,)  # Set through the launch menu.
 AVAILABLE_DIFF_THRESHOLD = 0.06
 ALL_DAY_0_XML_FALLBACK_AFTER_SKIPS = 10
 
-TEST_MODE = True  # Устанавливается через меню при запуске.
+TEST_MODE = True  # Set through the launch menu.
 TEST_MAX_ROUNDS = 15
 ALL_DAY_DATE_INTERVAL_SECONDS = 0.0
 ALL_DAY_ROUND_INTERVAL_SECONDS = 5.0
 WORK_PERIOD = "DAY"
-PERFORM_CLICK = False  # По умолчанию бронирование выключено.
+PERFORM_CLICK = False  # Booking is disabled by default.
 MAX_BOOKING_CYCLES = 20
 RETRY_COOLDOWN_SECONDS = 120.0
 
 
 def choose_run_settings():
-    """Интерактивная конфигурация одного запуска без редактирования .py."""
+    """Interactive configuration for a single run without editing the .py file."""
     global ALL_DAY_OFFSETS, PERFORM_CLICK, TEST_MODE, WORK_PERIOD
 
     def ask(question, choices, default):
@@ -134,7 +134,7 @@ def choose_run_settings():
 
 
 def single_date_refresh_neighbor(target_date):
-    """Выбираем соседнюю дату для обновления Schedule."""
+    """Select an adjacent date to refresh Schedule."""
     if target_date == date.today():
         return target_date + timedelta(days=1)
     return target_date - timedelta(days=1)
@@ -142,12 +142,12 @@ def single_date_refresh_neighbor(target_date):
 
 def main():
     """
-    Быстрый watcher появления подходящих смен.
+    Quickly watches for suitable shifts.
 
-    ВАЖНО:
-    пока этот watcher сам не выполняет refresh DoorDash.
-    Он отслеживает изменения уже открытого экрана Available.
-    Механизм refresh добавим отдельно после тестов.
+    IMPORTANT:
+    this watcher does not currently refresh DoorDash itself.
+    It monitors changes to an already open Available screen.
+    The refresh mechanism may be added separately after testing.
     """
 
     target_dates = [
@@ -178,9 +178,9 @@ def main():
     )
 
     # -------------------------------------------------
-    # Один раз читаем уже забронированные Scheduled.
-    # Это выполняется только при запуске watcher,
-    # поэтому горячий цикл не замедляется.
+    # Read already booked Scheduled shifts once.
+    # This runs only at watcher startup,
+    # so the hot loop is not slowed down.
     # -------------------------------------------------
 
     scheduled_button = find_clickable_by_text(
@@ -188,7 +188,7 @@ def main():
     )
 
     # Если запущены с главного экрана Dash,
-    # переходим в Schedule через кнопку календаря.
+    # открываем Schedule через кнопку календаря.
     if scheduled_button is None:
         root = ET.parse(dump_ui()).getroot()
 
@@ -305,8 +305,7 @@ def main():
         )
         return
 
-    # Для каждой даты отдельно запоминаем
-    # уже забронированные смены.
+    # Remember already booked shifts separately for each date.
     occupied_slots_by_date = {}
 
     for scheduled_date in target_dates:
@@ -409,14 +408,14 @@ def main():
         )
     print()
 
-    # ALL_DAY проверяет даты по кругу.
-    # Dark ratio и burst здесь не используем.
+    # ALL_DAY rotates through dates.
+    # Dark ratio and burst mode are not used here.
     date_index = 0
 
     # -------------------------------------------------
     # FAST ALL_DAY
-    # Один раз получаем координаты всех дат.
-    # В горячем цикле dump_ui() для выбора даты больше не нужен.
+    # Obtain coordinates for all dates once.
+    # The hot loop no longer needs dump_ui() to select dates.
     # -------------------------------------------------
 
     fast_map_xml = dump_ui()
@@ -486,6 +485,7 @@ def main():
     fast_sct = mss.MSS()
 
     # Для каждой даты будет свой последний кадр.
+    # Keep one last frame for each date.
     fast_reference_frames = {}
     xml_skips_since_scan = 0
 
@@ -529,8 +529,8 @@ def main():
                 date_index
             ]
 
-            # Сразу готовим следующую дату
-            # для следующего прохода цикла.
+            # Prepare the next date immediately
+            # for the next loop pass.
             date_index = (
                 date_index + 1
             ) % len(target_dates)
@@ -549,8 +549,8 @@ def main():
                 f"Проверяем {target_date}"
             )
 
-            # Перед каждой проверкой явно
-            # выбираем нужную дату.
+            # Explicitly select the required date
+            # before every check.
             cycle_started = (
                 time.perf_counter()
             )
@@ -716,7 +716,7 @@ def main():
             )
 
             # Первое посещение каждой даты:
-            # обязательно делаем XML scan,
+            # всегда выполняем XML скан,
             # одновременно создавая эталон.
             if reference_frame is None:
                 should_scan_xml = True
@@ -782,8 +782,7 @@ def main():
                 )
 
             # Ничего визуально не изменилось:
-            # самый дорогой dump_ui() НЕ делаем.
-
+            # skip the expensive dump_ui() call.
             if (
                 not should_scan_xml
                 and xml_skips_since_scan >= ALL_DAY_0_XML_FALLBACK_AFTER_SKIPS
@@ -882,7 +881,6 @@ def main():
 
                 # Во время cooldown вообще не трогаем
                 # Schedule и не переключаем даты.
-
                 time.sleep(
                     RETRY_COOLDOWN_SECONDS
                 )
@@ -975,8 +973,8 @@ def main():
                         "Schedule восстановился."
                     )
 
-                    # После recovery заново убеждаемся,
-                    # что выбрана именно целевая дата.
+                    # После recovery, confirm again
+                    # that the target date is selected.
                     if not select_schedule_date(
                         target_date
                     ):
@@ -1121,7 +1119,7 @@ def main():
 
                     # В monitor-only режиме только фиксируем,
                     # что подходящие смены существуют.
-                    # Ничего не открываем и не бронируем.
+                    # Ничего не открываем и не бронирование.
                     if not PERFORM_CLICK:
                         print(
                             "[WATCH MONITOR ONLY] "
@@ -1131,8 +1129,8 @@ def main():
 
                     else:
                         # Передаём УЖЕ СВЕЖИЙ список.
-                        # book_all_work_slots не делает
-                        # повторный первый dump_ui().
+                        # book_all_work_slots does not perform
+                        # a repeated first dump_ui().
                         result = book_all_work_slots(
                             target_date,
                             perform_click=True,

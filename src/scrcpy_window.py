@@ -8,8 +8,8 @@ import win32gui
 TARGET_TITLE = "Redmi Note 8 Pro"
 
 
-# Сообщаем Windows, что приложение умеет правильно работать
-# с масштабированием экрана (125%, 150% и т. д.).
+# Instruct Windows that the application supports correct DPI scaling
+# (125%, 150%, and so on).
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
 except Exception:
@@ -18,8 +18,8 @@ except Exception:
 
 def get_client_screen_rect(hwnd):
     """
-    Возвращает координаты клиентской области окна
-    в координатах рабочего стола Windows.
+    Returns the window's client-area coordinates
+    in Windows desktop coordinates.
     """
 
     left, top, right, bottom = win32gui.GetClientRect(hwnd)
@@ -44,8 +44,8 @@ def get_client_screen_rect(hwnd):
 
 def find_scrcpy_windows():
     """
-    Ищет все подходящие рабочие окна scrcpy.
-    Свёрнутые и окна с нулевой клиентской областью игнорируются.
+    Finds all suitable scrcpy windows.
+    Minimized windows and windows with no client area are ignored.
     """
 
     matches = []
@@ -79,12 +79,12 @@ def find_scrcpy_windows():
 
 def find_scrcpy_window():
     """
-    Возвращает одно рабочее окно scrcpy.
+    Returns one scrcpy window.
 
-    Результат:
+    Result:
         (hwnd, title)
 
-    Если окно не найдено:
+    If no window is found:
         None
     """
 
@@ -102,11 +102,11 @@ def click_scrcpy_android_point(
     phone_height,
 ):
     """
-    Выполняет реальный Windows-клик по окну scrcpy
-    в координатах Android.
+    Performs a real Windows click in the scrcpy window
+    using Android coordinates.
 
-    После клика возвращает курсор пользователя
-    на прежнее место.
+    After the click, restores the user's cursor
+    to its previous position.
     """
     window = find_scrcpy_window()
 
@@ -184,10 +184,10 @@ def click_scrcpy_android_point(
         )
 
     finally:
-        # Сначала завершаем касание.
+        # Finish the touch interaction first.
         time.sleep(0.05)
 
-        # Возвращаем курсор пользователя.
+        # Restore the user's cursor position.
         win32api.SetCursorPos(old_position)
 
     return True

@@ -12,7 +12,7 @@ STATES_DIR = PROJECT_ROOT / "data" / "states"
 
 def normalize_label(label):
     """
-    Приводит имя состояния к безопасному имени файла.
+    Converts a state name into a safe file name.
     """
 
     label = label.strip().lower()

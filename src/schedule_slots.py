@@ -20,8 +20,8 @@ SHIFT_TIME_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# Русские сокращения месяцев,
-# которые DoorDash показывает в Schedule.
+# Russian month abbreviations
+# shown by DoorDash in Schedule.
 RU_MONTHS = {
     "янв.": 1,
     "февр.": 2,
@@ -67,11 +67,11 @@ SCHEDULED_INTERVAL_PATTERN = re.compile(
 
 def parse_slot_interval(slot_text):
     """
-    Преобразует текст доступной смены
-    в реальные datetime начала и конца.
+    Converts an available-shift text value
+    into real datetime start and end values.
 
-    Пример:
-    авг. 20, 12:00 AM - авг. 21, 4:00 AM
+    Example:
+    Aug. 20, 12:00 AM - Aug. 21, 4:00 AM
     """
 
     match = SLOT_INTERVAL_PATTERN.search(
@@ -123,11 +123,11 @@ def parse_slot_interval(slot_text):
         .upper()
     )
 
-    # DoorDash иногда сокращает диапазон:
+    # DoorDash sometimes abbreviates the range:
     # 9:00 - 9:30 PM
     #
-    # Если у начала AM/PM отсутствует,
-    # используем meridiem конца диапазона.
+    # If the start time has no AM/PM,
+    # use the end range's meridiem.
     if not re.search(
         r"\b(?:AM|PM)\b",
         start_time_text,
@@ -160,15 +160,15 @@ def parse_slot_interval(slot_text):
 
     today = date.today()
 
-    # Сначала предполагаем текущий год.
+    # First, assume the current year.
     start_date = date(
         today.year,
         start_month,
         start_day,
     )
 
-    # Если дата выглядит как дата прошлого года,
-    # считаем её датой следующего года.
+    # If the date appears to be in the past,
+    # treat it as a date in the next year.
     if start_date < today - timedelta(days=30):
         start_date = date(
             today.year + 1,
@@ -181,17 +181,17 @@ def parse_slot_interval(slot_text):
         start_time,
     )
 
-    # Конец смены сначала считаем
-    # относящимся к тому же году.
+    # First, assume the end belongs
+    # to the same year.
     end_date = date(
         start_date.year,
         end_month,
         end_day,
     )
 
-    # Например:
-    # дек. 31 -> янв. 1
-    # означает переход через Новый год.
+    # Example:
+    # Dec. 31 -> Jan. 1
+    # means crossing the New Year.
     if end_date < start_date:
         end_date = date(
             start_date.year + 1,
@@ -218,10 +218,10 @@ def parse_slot_interval(slot_text):
 
 def bounds_center(bounds):
     """
-    Получает строку вида:
+    Accepts a string in the format:
     [0,898][1080,1139]
 
-    Возвращает координаты центра:
+    Returns the center coordinates:
     (540, 1018)
     """
 
@@ -258,9 +258,9 @@ WEEKDAY_NAMES = (
 
 def get_schedule_day_desc(target_date):
     """
-    Возвращает content-desc дня календаря DoorDash.
+    Returns the content-desc for the DoorDash calendar day.
 
-    Пример:
+    Example:
     Friday 2026-08-21
     """
     weekday = WEEKDAY_NAMES[target_date.weekday()]
@@ -270,18 +270,18 @@ def get_schedule_day_desc(target_date):
 
 def find_schedule_day(xml_path, target_date):
     """
-    Ищет нужный день календаря DoorDash.
+    Finds the required day in the DoorDash calendar.
 
-    DoorDash хранит content-desc даты и состояние checked
-    в разных UI-элементах с одинаковыми bounds.
-    Поэтому связываем их именно по bounds.
+    DoorDash stores the date content-desc and checked state
+    in separate UI elements with identical bounds.
+    Therefore, the elements are associated by bounds.
     """
     root = ET.parse(xml_path).getroot()
 
     target_desc = get_schedule_day_desc(target_date)
 
-    # Сначала находим элемент с точным content-desc:
-    # например "Friday 2026-08-21".
+    # First, find the element with the exact content-desc:
+    # for example, "Friday 2026-08-21".
     target_bounds = None
 
     for node in root.iter():
@@ -305,8 +305,8 @@ def find_schedule_day(xml_path, target_date):
     if not target_bounds:
         return None
 
-    # Теперь среди элементов с теми же bounds ищем
-    # кликабельный контейнер нужного дня.
+    # Now, among elements with the same bounds, find
+    # the clickable container for the required day.
     clickable_node = None
 
     for node in root.iter():
@@ -316,8 +316,8 @@ def find_schedule_day(xml_path, target_date):
         if node.attrib.get("clickable") == "true":
             clickable_node = node
 
-            # Лучше всего подходит именно checkable-контейнер,
-            # потому что в нём DoorDash хранит checked=true/false.
+            # This checkable container is the best match,
+            # because DoorDash stores checked=true/false in it.
             if node.attrib.get("checkable") == "true":
                 break
 
@@ -336,10 +336,10 @@ def find_schedule_day(xml_path, target_date):
 
 def select_schedule_date(target_date, max_attempts=3):
     """
-    Выбирает нужную дату в календаре DoorDash.
+    Selects the required date in the DoorDash calendar.
 
-    После нажатия проверяет, что кликабельный контейнер
-    нужного дня получил checked=true.
+    After tapping, verifies that the clickable container
+    for the required day has checked=true.
     """
     if isinstance(target_date, str):
         target_date = date.fromisoformat(target_date)
@@ -419,14 +419,14 @@ def refresh_schedule_date(
     xml_path=None,
 ):
     """
-    Принудительно обновляет Available для целевой даты:
+    Forces Available to refresh for the target date:
 
-    1. Нажимаем соседний день.
-    2. Коротко ждём.
-    3. Возвращаемся на целевой день.
+    1. Tap an adjacent day.
+    2. Wait briefly.
+    3. Return to the target day.
 
-    Координаты обеих дат берём из одного уже свежего XML,
-    чтобы не делать дополнительные dump_ui().
+    Coordinates for both dates come from one fresh XML file,
+    so no additional dump_ui() calls are needed.
     """
 
     if xml_path is None:
@@ -492,8 +492,8 @@ def refresh_schedule_date(
     )
 
     try:
-        # Первый tap отправляем асинхронно:
-        # переключаемся на соседнюю дату.
+        # Send the first tap asynchronously:
+        # switch to the adjacent date.
         first_tap = subprocess.Popen(
             [
                 str(ADB_PATH),
@@ -507,12 +507,12 @@ def refresh_schedule_date(
             stderr=subprocess.DEVNULL,
         )
 
-        # Даём DoorDash начать обработку
-        # переключения на соседнюю дату.
+        # Allow DoorDash time to start processing
+        # the switch to the adjacent date.
         time.sleep(0.25)
 
-        # Второй tap тоже отправляем асинхронно:
-        # возвращаемся на целевую дату.
+        # Send the second tap asynchronously:
+        # return to the target date.
         second_tap = subprocess.Popen(
             [
                 str(ADB_PATH),
@@ -526,8 +526,8 @@ def refresh_schedule_date(
             stderr=subprocess.DEVNULL,
         )
 
-        # Перед выходом убеждаемся,
-        # что обе ADB-команды завершились.
+        # Before exiting, ensure
+        # both ADB commands have completed.
         first_tap.wait()
         second_tap.wait()
 
@@ -550,14 +550,14 @@ def extract_available_slots(
     target_date,
 ):
     """
-    Извлекает доступные смены из UI hierarchy.
+    Extracts available shifts from the UI hierarchy.
 
-    Реальный Available DoorDash может показывать:
+    The live DoorDash Available view may show:
     9:00 - 9:30 PM
     8:30 - 10:00 PM
     11:30 PM - 12:00 AM
 
-    Дата берётся из target_date.
+    The date comes from target_date.
     """
 
     if isinstance(target_date, str):
@@ -568,8 +568,8 @@ def extract_available_slots(
     tree = ET.parse(xml_path)
     root = tree.getroot()
 
-    # ElementTree не хранит ссылку на родителя,
-    # поэтому создаём таблицу child -> parent.
+    # ElementTree does not retain parent references,
+    # so build a child -> parent lookup table.
     parent_map = {
         child: parent
         for parent in root.iter()
@@ -579,7 +579,7 @@ def extract_available_slots(
     slots = []
     seen = set()
 
-    # Короткий реальный формат Available.
+    # Short, real Available interval format.
     short_interval_pattern = re.compile(
         r"^\s*"
         r"(?P<start_clock>\d{1,2}:\d{2})"
@@ -603,8 +603,8 @@ def extract_available_slots(
         if not SHIFT_TIME_PATTERN.search(text):
             continue
 
-        # Поднимаемся от текста вверх,
-        # пока не найдём ближайший кликабельный элемент.
+        # Move upward from the text
+        # until the nearest clickable element is found.
         clickable_node = parent_map.get(node)
 
         while clickable_node is not None:
@@ -628,7 +628,7 @@ def extract_available_slots(
             "",
         )
 
-        # Защита от возможных дублей.
+        # Guard against possible duplicates.
         key = (
             text,
             bounds,
@@ -698,8 +698,8 @@ def extract_available_slots(
             }
 
         else:
-            # Старый полный формат оставляем
-            # как совместимый fallback.
+            # Retain the old full format
+            # as a compatible fallback.
             interval = parse_slot_interval(
                 text
             )
@@ -721,10 +721,10 @@ def extract_scheduled_slots(
     target_date,
 ):
     """
-    Извлекает уже забронированные смены
-    из Schedule -> Scheduled.
+    Extracts already booked shifts
+    from Schedule -> Scheduled.
 
-    Пример текста:
+    Example text:
     5 PM - 9:30 PM
     11 PM - 12 AM
     """
@@ -769,8 +769,8 @@ def extract_scheduled_slots(
             "end_time"
         ).upper()
 
-        # Scheduled может писать и "5 PM",
-        # и "5:30 PM".
+        # Scheduled may use either "5 PM"
+        # or "5:30 PM".
         def parse_time(value):
             for fmt in (
                 "%I:%M %p",
@@ -806,9 +806,9 @@ def extract_scheduled_slots(
             end_time,
         )
 
-        # Например:
+        # Example:
         # 11 PM -> 12 AM
-        # конец уже относится к следующему дню.
+        # the end belongs to the following day.
         if end_datetime <= start_datetime:
             end_datetime += timedelta(
                 days=1
@@ -845,12 +845,12 @@ def slots_overlap(
     occupied_slot,
 ):
     """
-    Проверяет, пересекаются ли два интервала.
+    Checks whether two intervals overlap.
 
-    Касание границ пересечением НЕ считается:
+    Shared boundary times are not considered overlapping:
     5:00 PM - 9:30 PM
     9:30 PM - 11:00 PM
-    можно поставить подряд.
+    can be booked consecutively.
     """
 
     return (
@@ -864,8 +864,8 @@ def has_scheduled_overlap(
     occupied_slots,
 ):
     """
-    Возвращает True, если Available-смена
-    пересекается хотя бы с одной Scheduled-сменой.
+    Returns True if the available shift
+    overlaps at least one scheduled shift.
     """
 
     return any(
@@ -879,11 +879,11 @@ def has_scheduled_overlap(
 
 def parse_clock_time(time_text):
     """
-    Преобразует время вида:
+    Converts a time value such as:
     12:00 PM
     4:30 AM
 
-    в объект time.
+    into a time object.
     """
 
     return datetime.strptime(
@@ -899,17 +899,17 @@ def choose_best_slot(
     preferred_end_time="12:00 AM",
 ):
     """
-    Выбирает смену с максимальным пересечением
-    с нашим желаемым рабочим окном.
+    Selects the shift with the greatest overlap
+    with the desired work window.
 
-    Например:
-    желаемое окно:
+    Example:
+    desired window:
     12:00 PM -> 12:00 AM
 
-    доступная смена:
-    12:00 AM -> 4:00 AM следующего дня
+    available shift:
+    12:00 AM -> 4:00 AM the following day
 
-    результат:
+    result:
     12:00 PM -> 12:00 AM
     """
 
@@ -936,9 +936,9 @@ def choose_best_slot(
         preferred_end,
     )
 
-    # Например:
+    # Example:
     # 12:00 PM -> 12:00 AM
-    # означает переход через полночь.
+    # means crossing midnight.
     if target_end <= target_start:
         target_end += timedelta(days=1)
 
@@ -1011,15 +1011,16 @@ def get_priority_work_slots(
     work_period="DAY",
 ):
     """
-    Оставляет только смены,
-    полностью находящиеся в рабочем окне:
+    Retains only shifts that fully fit within
+    the selected work period:
 
-    12:00 PM -> 12:00 AM следующего дня.
+    - DAY: 12:00 PM -> 12:00 AM the following day
+    - NIGHT: 12:00 AM -> 12:00 PM
+    - ANY TIME: 12:00 AM -> 12:00 AM the following day
 
-    Приоритет:
-    1. Самая длинная смена.
-    2. При одинаковой длительности —
-       более раннее начало.
+    Priority:
+    1. Longer duration.
+    2. For equal durations, earlier start time.
     """
     if occupied_slots is None:
         occupied_slots = []
@@ -1060,8 +1061,8 @@ def get_priority_work_slots(
     for slot in slots:
         slot_start = slot["start"]
         slot_end = slot["end"]
-        # Уже занятые Scheduled-интервалы
-        # отсекаем до выбора приоритетной смены.
+        # Already occupied Scheduled intervals
+        # exclude before selecting the priority shift.
         if has_scheduled_overlap(
             slot,
             occupied_slots,
@@ -1072,9 +1073,9 @@ def get_priority_work_slots(
                 f"{slot['text']}"
             )
             continue
-        # Смену не режем.
-        # Она должна целиком помещаться
-        # в наше рабочее окно.
+        # Do not cut the shift.
+        # It must fit completely
+        # within the selected work window.
         if slot_start < work_start:
             continue
 
@@ -1092,9 +1093,9 @@ def get_priority_work_slots(
             }
         )
 
-    # Сначала самая длинная.
-    # При равной длительности —
-    # более раннее начало.
+    # Start with the longest shift.
+    # For equal durations,
+    # prefer the earlier start time.
     eligible.sort(
         key=lambda slot: (
             -slot["duration_seconds"],
@@ -1131,10 +1132,10 @@ def open_slot(
     verify_open=True,
 ):
     """
-    Открывает конкретную уже выбранную смену.
+    Opens a specific, previously selected shift.
 
-    slot должен быть объектом,
-    полученным из extract_available_slots().
+    slot must be an object
+    obtained from extract_available_slots().
     """
 
     x, y = bounds_center(
@@ -1240,16 +1241,16 @@ def open_available_slot(
     max_attempts=5,
 ):
     """
-    Находит доступные смены на экране Available
-    и открывает указанную смену.
+    Finds available shifts on the Available screen
+    and opens the specified shift.
 
-    slot_number начинается с 1:
-    1 = первая найденная смена,
-    2 = вторая и т.д.
+    slot_number starts at 1:
+    1 = first shift found,
+    2 = second shift, and so on.
 
-    После нажатия проверяет,
-    что DoorDash действительно перешёл
-    на экран schedule_slot_details.
+    After tapping, verifies
+    that DoorDash actually transitioned
+    to the schedule_slot_details screen.
     """
 
     xml_path = dump_ui()

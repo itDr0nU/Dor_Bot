@@ -15,7 +15,7 @@ from detect_state import (
     get_current_state,
 )
 
-# Регулярное выражение для времени вида:
+# Regular expression for time values such as:
 # 12:00 AM
 # 4:30 PM
 TIME_PATTERN = re.compile(
@@ -24,17 +24,17 @@ TIME_PATTERN = re.compile(
 )
 
 
-# На нашем Redmi выбранная строка колеса времени
-# находится примерно в этой вертикальной области.
+# On this Redmi device, the selected time-wheel row
+# is located approximately in this vertical area.
 SELECTED_TOP = 1567
 SELECTED_BOTTOM = 1699
-# Горизонтальная область левого колеса даты.
+# Horizontal area of the left date wheel.
 DATE_LEFT = 88
 DATE_RIGHT = 529
 
 
-# Русские сокращения месяцев,
-# которые сейчас показывает DoorDash.
+# Russian month abbreviations
+# currently shown by DoorDash.
 RU_MONTHS = {
     "янв.": 1,
     "февр.": 2,
@@ -53,7 +53,7 @@ RU_MONTHS = {
 
 def run_adb(*args):
     """
-    Выполняет команду ADB.
+    Executes an ADB command.
     """
 
     result = subprocess.run(
@@ -76,11 +76,11 @@ def run_adb(*args):
 
 def parse_bounds(bounds):
     """
-    Преобразует строку:
+    Converts a string such as:
 
     [660,1603][883,1663]
 
-    в четыре координаты:
+    into four coordinates:
     left, top, right, bottom.
     """
 
@@ -104,12 +104,11 @@ def find_clickable_by_text(
     xml_path=None,
 ):
     """
-    Находит текстовый элемент в UI
-    и поднимается к его ближайшему
-    кликабельному родителю.
+    Finds a text element in the UI
+    and moves up to its nearest clickable parent.
 
-    Если xml_path уже передан,
-    новый dump_ui() не выполняется.
+    If xml_path is already provided,
+    no new dump_ui() call is performed.
     """
 
     if xml_path is None:
@@ -171,12 +170,12 @@ def find_clickable_by_text(
 
 def find_clickable_after_label(label_text):
     """
-    Находит кликабельное поле,
-    расположенное сразу после текстовой метки.
+    Finds the clickable field
+    located immediately after a text label.
 
-    Например:
-    Start time -> поле Start time
-    End Time   -> поле End Time
+    Examples:
+    Start time -> Start Time field
+    End Time   -> End Time field
     """
 
     xml_path = dump_ui()
@@ -194,8 +193,8 @@ def find_clickable_after_label(label_text):
             if text.lower() != target:
                 continue
 
-            # Ищем следующий кликабельный
-            # элемент среди соседних узлов.
+            # Find the next clickable
+            # element among adjacent nodes.
             for sibling in children[index + 1:]:
                 if sibling.attrib.get("clickable") != "true":
                     continue
@@ -219,10 +218,10 @@ def find_clickable_after_label(label_text):
 
 def click_field_by_label(label_text):
     """
-    Находит поле после указанной метки
-    и нажимает его через ADB.
+    Finds the field after the specified label
+    and taps it through ADB.
 
-    Например:
+    Examples:
     Start time
     End Time
     """
@@ -255,8 +254,8 @@ def click_field_by_label(label_text):
 
 def click_picker_cancel():
     """
-    Закрывает открытый picker через Cancel,
-    не изменяя значение поля.
+    Closes the open picker using Cancel
+    without changing the field value.
     """
 
     button = find_clickable_by_text("Cancel")
@@ -284,11 +283,11 @@ def click_picker_cancel():
 
 def read_form_datetime(label_text):
     """
-    Открывает поле Start time или End Time,
-    считывает выбранные дату и время,
-    затем закрывает picker через Cancel.
+    Opens the Start Time or End Time field,
+    reads the selected date and time,
+    and then closes the picker using Cancel.
 
-    Значение формы при этом не изменяется.
+    The form value is not changed.
     """
 
     if not click_field_by_label(label_text):
@@ -302,7 +301,7 @@ def read_form_datetime(label_text):
             f"'{label_text}'."
         )
 
-        # Пытаемся безопасно закрыть picker.
+        # Attempt to close the picker safely.
         click_picker_cancel()
         return None
 
@@ -328,11 +327,11 @@ def verify_form_datetimes(
     target_end_time,
 ):
     """
-    Проверяет фактически применённые
-    Start time и End Time в форме.
+    Verifies the applied
+    Start Time and End Time values in the form.
 
-    Ничего не сохраняет
-    и не нажимает Save Dash.
+    It does not save anything
+    or press Save Dash.
     """
 
     start_datetime = read_form_datetime(
@@ -440,16 +439,16 @@ def set_form_datetime(
     target_time,
 ):
     """
-    Устанавливает дату и время
-    в поле Start time или End Time.
+    Sets the date and time
+    in the Start Time or End Time field.
 
-    Последовательность:
-    1. Открывает нужное поле.
-    2. Выбирает дату.
-    3. Выбирает время.
-    4. Проверяет выбранный datetime.
-    5. Нажимает Done.
-    6. Повторно проверяет значение формы.
+    Sequence:
+    1. Open the requested field.
+    2. Select the date.
+    3. Select the time.
+    4. Verify the selected datetime.
+    5. Press Done.
+    6. Recheck the form value.
     """
 
     print(
@@ -457,7 +456,7 @@ def set_form_datetime(
         f"{target_date} {target_time}"
     )
 
-    # Открываем нужный picker.
+    # Open the requested picker.
     if not click_field_by_label(label_text):
         print(
             f"[SET FIELD ERROR] "
@@ -465,8 +464,8 @@ def set_form_datetime(
         )
         return False
 
-    # Выбираем дату и время
-    # в уже открытом picker.
+    # Select the date and time
+    # in the already open picker.
     if not select_start_datetime(
         target_date,
         target_time,
@@ -480,7 +479,7 @@ def set_form_datetime(
         click_picker_cancel()
         return False
 
-    # Применяем выбранное значение.
+    # Apply the selected value.
     if not click_picker_done():
         print(
             f"[SET FIELD ERROR] "
@@ -489,7 +488,7 @@ def set_form_datetime(
         )
         return False
 
-    # Независимо перечитываем значение формы.
+    # Re-read the form value independently.
     actual_datetime = read_form_datetime(
         label_text
     )
@@ -543,13 +542,13 @@ def prepare_dash_form(
     target_end_time,
 ):
     """
-    Полностью подготавливает форму смены:
+    Fully prepares the shift form:
 
-    1. Устанавливает Start time.
-    2. Устанавливает End Time.
-    3. Повторно проверяет оба значения.
+    1. Sets Start Time.
+    2. Sets End Time.
+    3. Rechecks both values.
 
-    Save Dash не нажимается.
+    Save Dash is not pressed.
     """
 
     print(
@@ -607,12 +606,11 @@ def save_dash_if_verified(
     perform_click=False,
 ):
     """
-    Проверяет Start time и End Time
-    перед нажатием Save Dash.
+    Verifies Start Time and End Time
+    before pressing Save Dash.
 
-    По умолчанию perform_click=False,
-    поэтому реальное сохранение смены
-    не выполняется.
+    By default, perform_click=False,
+    so the shift is not saved.
     """
 
     print("[SAVE DASH] Начинаем финальную проверку.")
@@ -669,9 +667,9 @@ def save_dash_if_verified(
     )
 
 
-    # После Save Dash экран может обновиться
-    # не мгновенно, поэтому проверяем состояние
-    # несколько раз.
+    # After Save Dash, the screen may update
+    # after a short delay, so check the state
+    # several times.
     for attempt in range(1, 6):
         state = get_current_state()
 
@@ -703,25 +701,25 @@ def save_current_slot_as_is(
     max_attempts=5,
 ):
     """
-    Сохраняет уже открытую смену как есть.
+    Saves an already open shift without changing it.
 
-    Start time и End Time не изменяются.
+    Start Time and End Time remain unchanged.
 
-    По умолчанию perform_click=False,
-    поэтому выполняется безопасный dry-run.
+    By default, perform_click=False,
+    so a safe dry-run is performed.
     """
 
-    # Один свежий XML используем и для проверки state,
-    # и для поиска кнопки Save Dash.
+    # Use one fresh XML file for both state verification
+    # and finding the Save Dash button.
     xml_path = dump_ui()
 
     state = get_state_from_xml(
         xml_path
     )
 
-    # Если мы уже снова на Available,
-    # значит форма смены фактически не открылась.
-    # Скорее всего, смену успел забрать конкурент.
+    # If we are back on Available,
+    # the shift form was not actually opened.
+    # The shift was likely claimed by a competitor.
     if state in (
         STATE_SCHEDULE_AVAILABLE_SLOTS,
         STATE_SCHEDULE_AVAILABLE_EMPTY,
@@ -733,10 +731,9 @@ def save_current_slot_as_is(
         )
         return False
 
-    # Во время быстрого перехода карточка -> форма
-    # первый XML иногда может попасть в промежуточное
-    # состояние. Только в этом случае разрешаем
-    # ОДНУ дополнительную тяжёлую проверку.
+    # During a fast card-to-form transition,
+    # the first XML may capture an intermediate state.
+    # Only in this case, allow one additional heavy check.
     if state == STATE_UNKNOWN:
         print(
             "[FAST SAVE RETRY] "
@@ -834,17 +831,17 @@ def book_current_slot(
     perform_click=False,
 ):
     """
-    Полный сценарий бронирования
-    уже открытой доступной смены.
+    Runs the complete booking flow
+    for an already open available shift.
 
-    По умолчанию perform_click=False,
-    поэтому Save Dash реально не нажимается.
+    By default, perform_click=False,
+    so Save Dash is not actually pressed.
     """
 
     print("[BOOK SLOT] Запуск сценария бронирования.")
 
-    # Проверяем, что мы действительно
-    # на экране редактирования смены.
+    # Verify that we are actually
+    # on the shift-editing screen.
     state = get_current_state()
 
     if state != STATE_SCHEDULE_SLOT_DETAILS:
@@ -854,7 +851,7 @@ def book_current_slot(
         )
         return False
 
-    # Полностью подготавливаем форму.
+    # Fully prepare the form.
     if not prepare_dash_form(
         target_start_date,
         target_start_time,
@@ -867,8 +864,8 @@ def book_current_slot(
         )
         return False
 
-    # Проверяем форму и при необходимости
-    # выполняем реальный Save Dash.
+    # Verify the form and, when requested,
+    # perform the real Save Dash action.
     if not save_dash_if_verified(
         target_start_date,
         target_start_time,
@@ -899,11 +896,11 @@ def book_current_slot(
 
 def click_picker_done():
     """
-    Находит кнопку Done в открытом picker
-    и нажимает её через ADB.
+    Finds the Done button in the open picker
+    and taps it through ADB.
 
-    Это применяет выбранные дату и время,
-    но не нажимает Save Dash.
+    This applies the selected date and time,
+    but does not press Save Dash.
     """
 
     button = find_clickable_by_text("Done")
@@ -938,8 +935,8 @@ def click_picker_done():
 
 def get_visible_time_options():
     """
-    Получает все видимые варианты времени
-    из открытого колеса Start time / End Time.
+    Gets all visible time options
+    in the open Start Time / End Time wheel.
     """
 
     xml_path = dump_ui()
@@ -976,13 +973,13 @@ def get_visible_time_options():
 
 def parse_picker_date(date_text):
     """
-    Преобразует текст даты из picker
-    в настоящий объект date.
+    Converts picker date text
+    into a date object.
 
-    Примеры:
+    Examples:
     Today
     Tomorrow
-    авг. 16
+    Aug. 16
     """
 
     text = date_text.strip().lower()
@@ -1011,7 +1008,7 @@ def parse_picker_date(date_text):
 
     month = RU_MONTHS[month_text]
 
-    # Обычно picker показывает ближайшие будущие даты.
+    # The picker normally shows nearby future dates.
     year = today.year
 
     candidate = date(
@@ -1020,8 +1017,8 @@ def parse_picker_date(date_text):
         day,
     )
 
-    # Если месяц уже прошёл, значит речь,
-    # вероятно, о следующем календарном году.
+    # If the month has already passed, this likely
+    # refers to the next calendar year.
     if candidate < today - timedelta(days=30):
         candidate = date(
             year + 1,
@@ -1034,8 +1031,8 @@ def parse_picker_date(date_text):
 
 def get_selected_date():
     """
-    Определяет дату, выбранную
-    в левом колесе picker.
+    Determines the date selected
+    in the picker's left wheel.
     """
 
     xml_path = dump_ui()
@@ -1060,8 +1057,8 @@ def get_selected_date():
         center_x = (left + right) // 2
         center_y = (top + bottom) // 2
 
-        # Нас интересует только левое колесо даты
-        # и только центральная выбранная строка.
+        # We only need the left date wheel
+        # and the centrally selected row.
         if not (
             DATE_LEFT <= center_x <= DATE_RIGHT
             and SELECTED_TOP <= center_y <= SELECTED_BOTTOM
@@ -1080,10 +1077,10 @@ def get_selected_date():
 
 def get_selected_datetime():
     """
-    Возвращает выбранные дату и время
-    как единый объект datetime.
+    Returns the selected date and time
+    as one datetime object.
 
-    Например:
+    Example:
     2026-08-15 12:00 AM
     """
 
@@ -1112,10 +1109,10 @@ def get_selected_datetime():
 
 def get_selected_time():
     """
-    Определяет текущее выбранное время.
+    Determines the currently selected time.
 
-    Выбранным считаем вариант, центр которого
-    находится внутри центральной области picker.
+    An option is considered selected when its center
+    lies within the picker's central area.
     """
 
     options = get_visible_time_options()
@@ -1133,9 +1130,9 @@ def get_selected_time():
 
 def swipe_time_forward():
     """
-    Перемещает колесо на один шаг вперёд.
+    Moves the wheel forward by one step.
 
-    Например:
+    Example:
     12:00 AM -> 12:30 AM
     """
 
@@ -1155,9 +1152,9 @@ def swipe_time_forward():
 
 def swipe_time_backward():
     """
-    Перемещает колесо на один шаг назад.
+    Moves the wheel backward by one step.
 
-    Например:
+    Example:
     12:30 AM -> 12:00 AM
     """
 
@@ -1177,9 +1174,9 @@ def swipe_time_backward():
 
 def swipe_date_forward():
     """
-    Перемещает колесо даты на один день вперёд.
+    Moves the date wheel forward by one day.
 
-    Например:
+    Example:
     2026-08-15 -> 2026-08-16
     """
 
@@ -1199,9 +1196,9 @@ def swipe_date_forward():
 
 def swipe_date_backward():
     """
-    Перемещает колесо даты на один день назад.
+    Moves the date wheel backward by one day.
 
-    Например:
+    Example:
     2026-08-16 -> 2026-08-15
     """
 
@@ -1221,13 +1218,13 @@ def swipe_date_backward():
 
 def select_date(target_date, max_steps=14):
     """
-    Выбирает нужную дату в левом колесе picker.
+    Selects the required date in the picker's left wheel.
 
-    target_date можно передать строкой:
+    target_date may be passed as a string:
     "2026-08-16"
 
-    После каждого свайпа выбранная дата
-    заново проверяется через UI.
+    After every swipe, the selected date
+    is verified again through the UI.
     """
 
     if isinstance(target_date, str):
@@ -1266,12 +1263,12 @@ def select_date(target_date, max_steps=14):
 
 def time_to_minutes(time_text):
     """
-    Преобразует время вида:
+    Converts a time value such as:
 
     12:30 AM
     4:00 PM
 
-    в количество минут от начала суток.
+    into the number of minutes after midnight.
     """
 
     match = re.match(
@@ -1300,12 +1297,12 @@ def time_to_minutes(time_text):
 
 def select_time(target_time, max_steps=48):
     """
-    Выбирает нужное время в открытом picker.
+    Selects the required time in the open picker.
 
-    После каждого свайпа Dor_Bot заново читает UI
-    и проверяет, какое время стало выбранным.
+    After every swipe, Dor_Bot reads the UI again
+    and verifies the currently selected time.
 
-    Кнопку Done эта функция НЕ нажимает.
+    This function does not press the Done button.
     """
 
     target_minutes = time_to_minutes(target_time)
@@ -1358,12 +1355,12 @@ def select_start_datetime(
     target_time,
 ):
     """
-    Выбирает дату и время начала смены.
+    Selects the shift start date and time.
 
-    Важно:
-    сначала выбирается дата,
-    затем время, потому что смена даты
-    может автоматически изменить время.
+    Important:
+    the date is selected first,
+    followed by the time, because changing the date
+    may automatically change the time.
     """
 
     print(
@@ -1371,7 +1368,7 @@ def select_start_datetime(
         f"{target_date} {target_time}"
     )
 
-    # Сначала выбираем дату.
+    # Select the date first.
     if not select_date(target_date):
         print(
             "[START DATETIME] "
@@ -1379,7 +1376,7 @@ def select_start_datetime(
         )
         return False
 
-    # После выбора даты выбираем время.
+    # After selecting the date, select the time.
     if not select_time(target_time):
         print(
             "[START DATETIME] "
@@ -1387,7 +1384,7 @@ def select_start_datetime(
         )
         return False
 
-    # Финальная проверка через UI.
+    # Perform the final verification through the UI.
     selected_datetime = get_selected_datetime()
 
     if selected_datetime is None:

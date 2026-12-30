@@ -12,8 +12,8 @@ TARGET_TEXTS = {
 
 def find_nearest_clickable(node, parent_map):
     """
-    Поднимается от текстового элемента вверх по XML
-    и возвращает ближайший кликабельный контейнер.
+    Moves upward from a text element through the XML hierarchy
+    and returns the nearest clickable container.
     """
 
     current = node
@@ -29,9 +29,9 @@ def find_nearest_clickable(node, parent_map):
 
 def inspect_controls(xml_path):
     """
-    Ищет элементы Start time, End Time и Save Dash
-    и показывает их координаты и ближайший
-    кликабельный контейнер.
+    Finds the Start Time, End Time, and Save Dash elements
+    and displays their coordinates and nearest
+    clickable container.
     """
 
     tree = ET.parse(xml_path)

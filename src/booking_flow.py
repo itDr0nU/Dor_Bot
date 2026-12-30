@@ -40,10 +40,10 @@ from schedule_time_picker import (
 
 def format_picker_time(value):
     """
-    Преобразует datetime в формат времени,
-    который принимает picker DoorDash.
+    Converts a datetime value into the time format
+    accepted by the DoorDash time picker.
 
-    Например:
+    Examples:
     00:00 -> 12:00 AM
     12:00 -> 12:00 PM
     15:30 -> 3:30 PM
@@ -51,7 +51,7 @@ def format_picker_time(value):
 
     text = value.strftime("%I:%M %p")
 
-    # Убираем ведущий ноль:
+    # Remove the leading zero:
     # 03:30 PM -> 3:30 PM
     return text.lstrip("0")
 
@@ -65,19 +65,19 @@ def book_available_slot(
     perform_click=False,
 ):
     """
-    Полный сценарий бронирования
-    доступной смены из Schedule -> Available.
+    Runs the complete booking flow for an available
+    shift from Schedule -> Available.
 
-    Последовательность:
-    1. Проверяем, что видим доступные смены.
-    2. Открываем выбранную смену.
-    3. Настраиваем Start time и End Time.
-    4. Проверяем форму.
-    5. При perform_click=True нажимаем Save Dash.
-    6. Проверяем успешное появление смены в Scheduled.
+    Sequence:
+    1. Verify that available shifts are visible.
+    2. Open the selected shift.
+    3. Configure Start Time and End Time.
+    4. Verify the form.
+    5. Press Save Dash when perform_click=True.
+    6. Verify that the shift appears successfully in Scheduled.
 
-    По умолчанию perform_click=False:
-    реального бронирования не происходит.
+    By default, perform_click=False:
+    no real booking is performed.
     """
 
     print(
@@ -149,12 +149,12 @@ def book_best_available_slot(
     perform_click=False,
 ):
     """
-    Автоматически выбирает лучшую доступную смену
-    для указанного дня и бронирует подходящую
-    часть желаемого рабочего окна.
+    Automatically selects the best available shift
+    for the specified day and books the appropriate
+    portion of the desired work window.
 
-    По умолчанию perform_click=False,
-    поэтому Save Dash реально не нажимается.
+    By default, perform_click=False,
+    so Save Dash is not actually pressed.
     """
 
     print(
@@ -173,7 +173,7 @@ def book_best_available_slot(
         )
         return False
 
-    # Получаем текущий список availability.
+    # Get the current availability list.
     xml_path = dump_ui()
 
     slots = extract_available_slots(
@@ -188,8 +188,8 @@ def book_best_available_slot(
         )
         return False
 
-    # Выбираем смену с лучшим пересечением
-    # с желаемым рабочим окном.
+    # Select the shift with the best overlap
+    # with the desired work window.
     best = choose_best_slot(
         slots,
         target_date,
@@ -212,8 +212,8 @@ def book_best_available_slot(
         f"{booking_start} -> {booking_end}"
     )
 
-    # Открываем именно ту смену,
-    # которую только что выбрали.
+    # Open exactly the shift
+    # that was just selected.
     if not open_slot(best["slot"]):
         print(
             "[AUTO BOOK ERROR] "
@@ -278,14 +278,14 @@ def return_to_available(
     max_attempts=5,
 ):
     """
-    Возвращается на вкладку Schedule -> Available.
+    Returns to the Schedule -> Available tab.
 
-    После нажатия подтверждает,
-    что мы действительно попали на Available.
+    After tapping, it verifies that the
+    Available screen was reached.
 
-    Допустимы два состояния:
-    - есть доступные смены;
-    - список Available пуст.
+    Two states are valid:
+    - available shifts exist;
+    - the Available list is empty.
     """
 
     button = find_clickable_by_text(
@@ -347,8 +347,8 @@ def ensure_available_screen(
     max_attempts=5,
 ):
     """
-    Пытается вернуть Dor_Bot на Schedule -> Available
-    из тех экранов, которые возможны во время бронирования.
+    Attempts to return Dor_Bot to Schedule -> Available
+    from screens that can appear during booking.
     """
 
     state = get_current_state()
@@ -359,9 +359,9 @@ def ensure_available_screen(
     ):
         return True
 
-    # Если после Save Dash DoorDash показал
-    # модальное окно "Something went wrong",
-    # закрываем его через Got it.
+    # If DoorDash showed the following message after Save Dash,
+    # close the "Something went wrong" modal with Got it.
+    #
     if state == STATE_SCHEDULE_ERROR_MODAL:
         print(
             "[ENSURE AVAILABLE] "
@@ -394,10 +394,10 @@ def ensure_available_screen(
 
         time.sleep(0.2)
 
-        # После закрытия modal обычно снова
-        # оказываемся в форме смены.
-        # Обновляем state и позволяем логике ниже
-        # вернуть нас Back -> Available.
+        # After closing the modal, we usually return
+        # to the shift form.
+        # Refresh the state and allow the logic below
+        # to return us from Back -> Available.
         state = get_current_state()
 
         print(
@@ -405,8 +405,8 @@ def ensure_available_screen(
             f"После Got it: {state}"
         )
 
-        # Иногда DoorDash сам уже возвращает
-        # непосредственно в Available.
+        # Sometimes DoorDash returns directly
+        # to Available.
         if state in (
             STATE_SCHEDULE_AVAILABLE_SLOTS,
             STATE_SCHEDULE_AVAILABLE_EMPTY,
@@ -417,16 +417,16 @@ def ensure_available_screen(
             )
             return True
 
-    # После успешного Save Dash
-    # DoorDash переводит нас в Scheduled.
+    # After a successful Save Dash,
+    # DoorDash takes us to Scheduled.
     if state == STATE_SCHEDULE_SCHEDULED_SLOTS:
         return return_to_available(
             max_attempts=max_attempts
         )
 
-    # Если смену успел забрать конкурент
-    # и мы остались внутри формы,
-    # возвращаемся системной кнопкой Back.
+    # If a competitor already claimed the shift
+    # and we remain inside the form,
+    # return using the system Back button.
     if state == STATE_SCHEDULE_SLOT_DETAILS:
         print(
             "[ENSURE AVAILABLE] "
@@ -478,11 +478,11 @@ def book_priority_work_slot_as_is(
     occupied_slots=None,
 ):
     """
-    Находит самую длинную подходящую смену
-    внутри рабочего окна 12 PM -> 12 AM
-    и пытается забронировать её целиком.
+    Finds the highest-priority available shift using
+    get_priority_work_slots() and attempts to book it.
 
-    Start time и End Time не изменяются.
+    The exact shift date and interval are verified before saving.
+    Start Time and End Time are not changed.
     """
 
     if occupied_slots is None:
@@ -521,8 +521,8 @@ def book_priority_work_slot_as_is(
         )
         return False
 
-    # Список уже отсортирован:
-    # самая длинная смена стоит первой.
+    # The list is already sorted:
+    # the highest-priority shift is first.
     slot = priority_slots[0]
 
     hours = (
@@ -542,7 +542,7 @@ def book_priority_work_slot_as_is(
         )
         return False
 
-    # Проверяем точный интервал перед Save Dash.
+    # Verify the exact interval before Save Dash.
     if not verify_slot_details_xml(slot):
         print(
             "[FAST BOOK BLOCKED] "
@@ -583,21 +583,21 @@ def book_all_work_slots(
     work_period="DAY",
 ):
     """
-    Бронирует все подходящие смены на target_date.
+    Books all suitable shifts for target_date.
 
-    Правила:
-    - рабочее окно: 12:00 PM -> 12:00 AM;
-    - смены не редактируются;
-    - сначала берётся самая длинная;
-    - после каждой попытки выполняется новый scan;
-    - при одинаковой длительности приоритет
-      у более ранней смены.
+    Rules:
+    - the work period is selected with work_period
+      (DAY, NIGHT, or ANY TIME);
+    - shifts are not edited;
+    - the highest-priority shift is attempted first;
+    - a new scan is performed after every attempt;
+    - for equal durations, the earlier shift has priority.
 
     perform_click=False:
-    безопасный dry-run только для первой смены.
+    safe dry-run for the first shift only.
 
     perform_click=True:
-    реальное последовательное бронирование.
+    real sequential booking.
     """
     if occupied_slots is None:
         occupied_slots = []
@@ -614,10 +614,10 @@ def book_all_work_slots(
             f"[BOOK ALL] Цикл {cycle}/{max_cycles}"
         )
 
-         # На первом цикле watcher сможет передать
-        # уже готовый свежий список смен.
+        # On the first cycle, the watcher may provide
+        # a fresh, already prepared list of shifts.
         #
-        # Тогда повторный dump_ui() НЕ нужен.
+        # In that case, an additional dump_ui() is not needed.
         if initial_slots is not None:
             print(
                 "[BOOK ALL FAST START] "
@@ -626,14 +626,14 @@ def book_all_work_slots(
 
             slots = initial_slots
 
-            # initial_slots можно использовать только один раз.
-            # Если дальше понадобится новый цикл,
-            # он обязан сделать свежий scan.
+            # initial_slots can be used only once.
+            # If another cycle is needed,
+            # it must perform a fresh scan.
             initial_slots = None
 
         else:
-            # Обычный автономный режим:
-            # получаем свежий XML самостоятельно.
+            # Standard autonomous mode:
+            # obtain fresh XML independently.
             xml_path = dump_ui()
 
             state = get_state_from_xml(
@@ -681,7 +681,7 @@ def book_all_work_slots(
                 )
                 return False
 
-            # Этот же XML используем для списка смен.
+            # Use the same XML for the shift list.
             slots = extract_available_slots(
                 xml_path,
                 target_date,
@@ -694,8 +694,8 @@ def book_all_work_slots(
             work_period=work_period,
         )
 
-        # Смены, которые уже получили Something went wrong
-        # в текущем заходе на эту дату, повторно не трогаем.
+        # Do not retry shifts that already received Something went wrong
+        # during the current visit to this date.
         if failed_slots:
             filtered_priority_slots = []
 
@@ -722,8 +722,8 @@ def book_all_work_slots(
                 filtered_priority_slots
             )
 
-        # Availability есть, но ничего
-        # внутри нашего окна 12 PM -> 12 AM нет.
+        # Availability exists, but no suitable shifts
+        # remain in the selected work period.
         if not priority_slots:
             print(
                 "[BOOK ALL DONE] "
@@ -735,8 +735,8 @@ def book_all_work_slots(
             )
             return True
 
-        # Самая длинная подходящая смена
-        # всегда находится первой.
+        # The highest-priority suitable shift
+        # is always first.
         slot = priority_slots[0]
 
         hours = (
@@ -749,8 +749,8 @@ def book_all_work_slots(
             f"({hours:.1f} ч.)"
         )
 
-        # Между scan и tap конкурент уже мог
-        # забрать эту смену.
+        # A competitor may have claimed this shift
+        # between the scan and the tap.
         if not open_slot(
             slot,
             verify_open=not perform_click,
@@ -764,14 +764,14 @@ def book_all_work_slots(
             time.sleep(0.2)
             continue
 
-        # Сначала пытаемся обнаружить Save Dash
-        # быстрым visual detector через scrcpy.
+        # First, try to detect Save Dash
+        # with the visual detector through scrcpy.
         #
-        # В нормальном случае второй dump_ui()
-        # здесь больше не нужен.
+        # In the normal case, a second dump_ui()
+        # is no longer needed.
         visual_save = wait_for_save_dash_visual()
-        # Дополнительная визуальная проверка формы.
-        # Пока только для Dry-run.
+        # Additional visual verification of the form.
+        # Currently used only for Dry-run.
         if not perform_click:
             if not is_slot_details_visual():
                 print(
@@ -786,8 +786,8 @@ def book_all_work_slots(
                     )
 
                 return False
-        # Проверяем дату и время смены в Dry-run.
-        # Save Dash не нажимаем.
+        # Verify the shift date and time in Dry-run.
+        # Do not press Save Dash.
         if not perform_click:
             if not verify_slot_details_xml(slot):
                 print(
@@ -837,7 +837,7 @@ def book_all_work_slots(
                 "смены успешен."
             )
 
-            # Возвращаемся обратно в Available.
+            # Return to Available.
             run_adb(
                 "shell",
                 "input",
@@ -857,12 +857,12 @@ def book_all_work_slots(
             return True
 
         # -------------------------------------------------
-        # БОЕВОЙ РЕЖИМ
+        # PRODUCTION MODE
         # -------------------------------------------------
 
 
-        # Защита быстрого Booking:
-        # проверяем форму перед нажатием Save Dash.
+        # Fast-booking protection:
+        # verify the form before pressing Save Dash.
 
         if not is_slot_details_visual():
             print(
@@ -871,8 +871,8 @@ def book_all_work_slots(
                 "Проверяем дату и время через XML."
             )
 
-        # Обязательная проверка интервала
-        # перед реальным Save Dash.
+        # Mandatory interval verification
+        # before pressing Save Dash for real.
         if not verify_slot_details_xml(slot):
             print(
                 "[BOOK ALL TIME BLOCKED] "
@@ -888,8 +888,8 @@ def book_all_work_slots(
 
             return False
 
-        # Повторно проверяем Save Dash после XML.
-        # Старому визуальному результату не доверяем.
+        # Verify Save Dash again after the XML check.
+        # Do not trust the previous visual result.
         if visual_save is not None:
             fresh_save = wait_for_save_dash_visual(
                 timeout=0.5
@@ -932,8 +932,8 @@ def book_all_work_slots(
                 "Save Dash нажата."
             )
 
-            # Проверяем, что смена действительно
-            # появилась в Scheduled.
+            # Verify that the shift actually
+            # appeared in Scheduled.
             save_confirmed = False
             save_error_modal = False
 
@@ -986,9 +986,9 @@ def book_all_work_slots(
                     break
 
             if save_error_modal:
-                # Эта конкретная смена не прошла Save Dash.
-                # В рамках текущего захода на дату
-                # повторно её не пробуем.
+                # This specific shift failed at Save Dash.
+                # Do not retry it during the current
+                # visit to this date.
                 if not any(
                     slot["start"] == failed["start"]
                     and slot["end"] == failed["end"]
@@ -1007,9 +1007,9 @@ def book_all_work_slots(
                     f"Временно исключаем смену: "
                     f"{slot['text']}"
                 )
-                # После Got it список Available на экране
-                # может быть устаревшим. Повторно использовать
-                # текущие смены нельзя.
+                # After Got it, the Available list on screen
+                # may be stale. The current shifts
+                # must not be reused.
                 time.sleep(0.1)
 
                 if not ensure_available_screen():
@@ -1040,14 +1040,14 @@ def book_all_work_slots(
                     "Старые смены отброшены."
                 )
 
-                # В следующем цикле будет новый dump_ui(),
-                # поэтому старый список slots больше
-                # нигде не используется.
+                # The next cycle will perform a new dump_ui(),
+                # so the old slots list is no longer
+                # used.
                 continue
 
-            # Если после всех проверок бронь
-            # так и не была подтверждена,
-            # успешной её НЕ считаем.
+            # If the booking is not confirmed
+            # after every check,
+            # it is not considered successful.
             if not save_confirmed:
                 print(
                     "[BOOK ALL SAVE UNCONFIRMED] "
@@ -1061,16 +1061,16 @@ def book_all_work_slots(
                     "не добавляем."
                 )
 
-                # Возвращаем интерфейс в Available
-                # и делаем новый цикл поиска.
+                # Return the interface to Available
+                # and start a new search cycle.
                 ensure_available_screen()
 
                 time.sleep(0.2)
                 continue
 
         else:
-            # Visual detector не сработал.
-            # Используем старый XML-путь как fallback.
+            # The visual detector did not work.
+            # Use the previous XML-based fallback.
             print(
                 "[BOOK ALL VISUAL FALLBACK] "
                 "Save Dash визуально не обнаружена. "
@@ -1090,8 +1090,8 @@ def book_all_work_slots(
                 time.sleep(0.2)
                 continue
 
-        # Подтверждаем точный интервал в Scheduled.
-        # Выполняется ПОСЛЕ Save Dash.
+        # Confirm the exact interval in Scheduled.
+        # This runs AFTER Save Dash.
 
         if not select_schedule_date(target_date):
             print(
@@ -1140,10 +1140,10 @@ def book_all_work_slots(
 
         booked_count += 1
 
-        # Смена успешно забронирована.
-        # Сразу добавляем её в кэш занятых интервалов,
-        # чтобы следующие циклы не пытались брать
-        # пересекающиеся Available-смены.
+        # The shift was booked successfully.
+        # Immediately add it to the occupied interval cache
+        # so subsequent cycles do not attempt overlapping
+        # Available shifts.
 
         occupied_slots.append(
             {
@@ -1172,8 +1172,8 @@ def book_all_work_slots(
             "✅ Подтверждено в Scheduled"
         )
 
-        # После Save Dash мы оказываемся
-        # в Scheduled. Возвращаемся в Available.
+        # After Save Dash, we are in Scheduled.
+        # Return to Available.
         if not ensure_available_screen():
             print(
                 "[BOOK ALL ERROR] "
@@ -1183,9 +1183,9 @@ def book_all_work_slots(
             )
             return False
 
-        # После успешного Save Dash DoorDash может
-        # сбросить выбранную дату. Перед следующим
-        # циклом снова выбираем target_date.
+        # After a successful Save Dash, DoorDash may
+        # reset the selected date. Before the next cycle,
+        # select target_date again.
         print(
             "[BOOK ALL DATE] "
             f"Повторно выбираем дату {target_date}."
@@ -1206,8 +1206,8 @@ def book_all_work_slots(
             "Целевая дата снова выбрана."
         )
 
-        # Очень короткая пауза,
-        # затем НОВЫЙ scan оставшихся смен.
+        # A very short pause,
+        # followed by a NEW scan of the remaining shifts.
         time.sleep(0.2)
 
     if booked_count > 0:

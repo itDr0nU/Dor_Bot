@@ -84,21 +84,21 @@ def detect_state(texts):
         if text.strip()
     }
 
-    # Блокирующие состояния проверяем первыми.
+    # Check blocking states first.
     if any(
         "verify your identity to continue dashing" in text
         for text in normalized
     ):
         return STATE_IDENTITY_VERIFICATION_REQUIRED
 
-    # Верификация личности успешно завершена.
+    # Identity verification completed successfully.
     if (
         "your identity was successfully verified" in normalized
         and "got it" in normalized
     ):
         return STATE_IDENTITY_VERIFICATION_SUCCESS
 
-    # Нельзя начать Dash из-за старой/пропущенной смены.
+    # Dash cannot start because of an old or missed shift.
     if (
         "can't start this dash right now" in normalized
         and "cannot check in a previous dash" in normalized
@@ -106,52 +106,52 @@ def detect_state(texts):
     ):
         return STATE_DASH_START_BLOCKED
 
-    # Ошибка после попытки сохранить смену.
-    # DoorDash показывает модальное окно:
-    # "Something went wrong" + кнопка "Got it".
+    # Error after attempting to save a shift.
+    # DoorDash displays a modal dialog:
+    # "Something went wrong" plus a "Got it" button.
     if (
         "something went wrong" in normalized
         and "got it" in normalized
     ):
         return STATE_SCHEDULE_ERROR_MODAL
 
-    # Серверная/временная ошибка Schedule.
-    # В этом варианте DoorDash показывает
-    # "Something went wrong" + кнопку "Retry".
+    # Server or temporary Schedule error.
+    # In this case, DoorDash displays
+    # "Something went wrong" with a "Retry" button.
     if (
         "something went wrong" in normalized
         and "retry" in normalized
     ):
         return STATE_SCHEDULE_RETRY_MODAL
 
-    # Раздел Ratings.
-    # Уровень Gold / Platinum здесь не используем,
-    # потому что он может меняться.
+    # Ratings section.
+    # Gold / Platinum levels are not used here,
+    # because they may change.
     if (
         "your ratings" in normalized
         and "overall" in normalized
     ):
         return STATE_RATINGS
 
-    # Раздел Earnings.
-    # Суммы, даты и рекламные блоки не используем,
-    # потому что они постоянно меняются.
+    # Earnings section.
+    # Totals, dates, and promotional blocks are ignored,
+    # because they change constantly.
     if (
         "view payout details" in normalized
         and "earnings history" in normalized
     ):
         return STATE_EARNINGS
 
-    # Schedule → Available → свободных смен нет.
+    # Schedule → Available → no shifts are available.
     if any(
         "nothing available to schedule right now" in text
         for text in normalized
     ):
         return STATE_SCHEDULE_AVAILABLE_EMPTY
 
-    # Экран настройки выбранной смены.
-    # Здесь можно выбрать Start time / End Time
-    # и затем сохранить смену кнопкой Save Dash.
+    # Shift configuration screen.
+    # Start Time and End Time can be configured here,
+    # then saved with the Save Dash button.
     if (
         "start time" in normalized
         and "end time" in normalized
@@ -164,11 +164,11 @@ def detect_state(texts):
         return STATE_SCHEDULE_SLOT_DETAILS
 
 
-    # Экран Schedule -> Scheduled,
-    # на котором уже есть забронированная смена.
+    # Schedule -> Scheduled screen,
+    # where an already booked shift appears.
     #
-    # Слово Scheduled само по себе не используем:
-    # оно присутствует и как обычная вкладка.
+    # The word Scheduled is not used alone:
+    # it also appears as a regular tab.
     if (
         any(
             text.startswith("start around ")
@@ -179,14 +179,14 @@ def detect_state(texts):
         return STATE_SCHEDULE_SCHEDULED_SLOTS
 
 
-    # Schedule → Available → есть хотя бы одна свободная смена.
+    # Schedule → Available → at least one shift is available.
     if any(
         SHIFT_TIME_PATTERN.search(text)
         for text in normalized
     ):
         return STATE_SCHEDULE_AVAILABLE_SLOTS
 
-    # Dash уже запущен, но поставлен на паузу.
+    # Dash is already running but is paused.
     if (
         "dash paused" in normalized
         and "resume dash" in normalized
@@ -216,12 +216,10 @@ def detect_state(texts):
 
 def get_state_from_xml(xml_path):
     """
-    Определяет состояние Dasher по уже готовому UI XML.
-
-    Новый dump_ui() здесь не выполняется.
-    Один и тот же XML можно использовать
-    и для определения state, и для поиска смен.
+    Determines the current Dasher state
+    from Android UI hierarchy text.
     """
+
     texts = extract_texts(xml_path)
 
     return detect_state(texts)
@@ -229,8 +227,8 @@ def get_state_from_xml(xml_path):
 
 def get_current_state():
     """
-    Получает свежий UI с телефона и возвращает
-    текущее состояние Dasher.
+    Obtains fresh UI data from the phone and returns
+    the current Dasher state.
     """
     xml_path = dump_ui()
 

@@ -5,10 +5,10 @@ from dump_ui import dump_ui
 
 def inspect_time_options(xml_path):
     """
-    Показывает параметры элементов выбора времени.
+    Displays attributes of time-selection elements.
 
-    Нам важно понять, чем доступные варианты времени
-    отличаются от недоступных.
+    This is used to understand how available time options
+    differ from unavailable options.
     """
 
     tree = ET.parse(xml_path)

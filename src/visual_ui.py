@@ -12,8 +12,8 @@ from scrcpy_window import (
 )
 
 
-# Реальные Android bounds кнопки Save Dash
-# на Redmi Note 8 Pro / Dasher 8.95.6:
+# Real Android bounds of the Save Dash button
+# on the Redmi Note 8 Pro / Dasher 8.95.6:
 # [44,2067][1036,2134]
 
 SAVE_DASH_CENTER_X = 540
@@ -51,7 +51,7 @@ AVAILABLE_ABNORMAL_THRESHOLD = 0.005
 
 def run_adb(*args):
     """
-    Выполняет ADB-команду.
+    Executes an ADB command.
     """
     return subprocess.run(
         [str(ADB_PATH), *args],
@@ -63,7 +63,7 @@ def run_adb(*args):
 
 def get_phone_size():
     """
-    Получает фактическое разрешение Android.
+    Gets the actual Android screen resolution.
     """
     result = run_adb(
         "shell",
@@ -88,15 +88,15 @@ def get_phone_size():
 
 def get_red_ratio(screenshot):
     """
-    Считает долю красных пикселей
-    внутри области Save Dash.
+    Calculates the proportion of red pixels
+    inside the Save Dash area.
     """
     data = screenshot.bgra
 
     red_pixels = 0
     total = 0
 
-    # Анализируем каждый четвёртый пиксель.
+    # Analyze every fourth pixel.
     for index in range(
         0,
         len(data),
@@ -123,8 +123,8 @@ def get_red_ratio(screenshot):
 
 def get_save_dash_capture_area():
     """
-    Преобразует Android-координаты области
-    Save Dash в координаты окна scrcpy.
+    Converts Android coordinates for the
+    Save Dash area into scrcpy window coordinates.
     """
     window = find_scrcpy_window()
 
@@ -181,8 +181,8 @@ def get_save_dash_capture_area():
 
 def get_available_capture_area():
     """
-    Преобразует Android-координаты области
-    списка Available в координаты окна scrcpy.
+    Converts Android coordinates for the
+    Available list area into scrcpy window coordinates.
     """
     window = find_scrcpy_window()
 
@@ -243,10 +243,10 @@ def capture_available_frame(
     log=True,
 ):
     """
-    Быстро захватывает область списка Available из окна scrcpy.
+    Quickly captures the Available list area from the scrcpy window.
 
-    Для быстрого режима можно передать уже открытый mss.MSS()
-    и заранее рассчитанную область capture_area.
+    For fast mode, an existing mss.MSS() instance
+    and a precomputed capture_area can be supplied.
     """
     if capture_area is None:
         capture_area = get_available_capture_area()
@@ -299,12 +299,12 @@ def compare_available_frames(
     pixel_threshold=25,
 ):
     """
-    Сравнивает два кадра области Available.
+    Compares two frames of the Available area.
 
-    pixel_threshold задаёт, насколько должен измениться канал цвета,
-    чтобы пиксель считался реально изменившимся.
+    pixel_threshold specifies how much a color channel must change
+    before a pixel is considered truly changed.
 
-    Возвращает долю изменившихся пикселей от 0.0 до 1.0.
+    Returns the proportion of changed pixels from 0.0 to 1.0.
     """
     if frame_a is None or frame_b is None:
         return None
@@ -333,7 +333,7 @@ def compare_available_frames(
         4,
     )
 
-    # Альфа-канал нам не нужен.
+    # The alpha channel is not needed.
     rgb_a = array_a[:, :, :3].astype(np.int16)
     rgb_b = array_b[:, :, :3].astype(np.int16)
 
@@ -360,16 +360,16 @@ def wait_for_available_stable_frame(
     required_stable_frames=2,
 ):
     """
-    Ждёт, пока область Available перестанет перерисовываться.
+    Waits until the Available area stops redrawing.
 
-    После переключения даты сначала выдерживает минимальную паузу,
-    затем сравнивает последовательные кадры.
+    After a date switch, it first applies a minimum wait,
+    then compares consecutive frames.
 
-    Возвращает последний стабильный кадр.
+    Returns the final stable frame.
     """
     started_at = time.perf_counter()
 
-    # Даём DoorDash начать обновление интерфейса.
+    # Give DoorDash time to start updating the interface.
     time.sleep(min_wait)
 
     previous_frame = capture_available_frame(
@@ -420,9 +420,9 @@ def wait_for_available_stable_frame(
         else:
             stable_frames = 0
         if stable_frames >= required_stable_frames:
-            # Экран может ненадолго "замереть" во время loading.
-            # Поэтому после первой стабилизации ждём ещё немного
-            # и подтверждаем её дополнительным кадром.
+            # The screen may briefly freeze during loading.
+            # Therefore, after the first stable point, wait longer
+            # and confirm stability with another frame.
             time.sleep(0.20)
 
             confirmed_frame = capture_available_frame(
@@ -471,11 +471,11 @@ def wait_for_available_stable_frame(
 
 def get_dark_ratio(screenshot):
     """
-    Считает долю тёмных пикселей
-    в области списка Available.
+    Calculates the proportion of dark pixels
+    in the Available list area.
 
-    На пустом экране значение должно быть
-    заметно ниже, чем при появлении карточек смен.
+    On an empty screen, the value should be
+    noticeably lower than when shift cards appear.
     """
     data = (
     screenshot["bgra"]
@@ -486,8 +486,8 @@ def get_dark_ratio(screenshot):
     dark_pixels = 0
     total = 0
 
-    # Берём каждый четвёртый пиксель,
-    # чтобы проверка была очень быстрой.
+    # Sample every fourth pixel
+    # to keep the check very fast.
     for index in range(
         0,
         len(data),
@@ -514,9 +514,9 @@ def get_dark_ratio(screenshot):
 
 def measure_available_visual():
     """
-    Делает один быстрый кадр scrcpy
-    и возвращает долю тёмных пикселей
-    в области списка Available.
+    Captures one fast scrcpy frame
+    and returns the proportion of dark pixels
+    in the Available list area.
     """
     capture_area = (
         get_available_capture_area()
@@ -555,13 +555,13 @@ def measure_available_visual():
 
 def detect_available_visual():
     """
-    Быстро определяет состояние области Available.
+    Quickly determines the state of the Available area.
 
-    Возвращает:
-    - "abnormal" — экран загрузки/ошибочное состояние;
-    - "empty"   — карточек смен нет;
-    - "cards"   — появились карточки;
-    - "invalid" — изображению нельзя доверять.
+    Returns:
+    - "abnormal" — loading or error state;
+    - "empty"   — no shift cards;
+    - "cards"   — shift cards are present;
+    - "invalid" — the image cannot be trusted.
     """
     ratio = measure_available_visual()
 
@@ -599,13 +599,13 @@ def wait_for_save_dash_visual(
     timeout=DEFAULT_TIMEOUT,
 ):
     """
-    Быстро ждёт визуального появления
-    красной кнопки Save Dash через scrcpy.
+    Quickly waits for the red Save Dash button
+    to appear through scrcpy.
 
-    dump_ui() НЕ используется.
+    dump_ui() is not used.
 
-    Возвращает словарь со статистикой
-    или None, если кнопка не обнаружена.
+    Returns a dictionary with detection statistics
+    or None if the button is not detected.
     """
     capture_area = (
         get_save_dash_capture_area()
@@ -687,10 +687,10 @@ def wait_for_save_dash_visual(
 
 def is_slot_details_visual():
     """
-    Быстрая визуальная проверка формы Slot Details.
+    Performs a fast visual check for the Slot Details form.
 
-    Диагностическая функция.
-    Не подтверждает дату и время смены.
+    This is a diagnostic function.
+    It does not verify the shift date or time.
     """
     window = find_scrcpy_window()
 
@@ -706,7 +706,7 @@ def is_slot_details_visual():
     sx = (right - left) / phone_w
     sy = (bottom - top) / phone_h
 
-    # Область заголовка End Time
+    # End Time header area
     x1, y1, x2, y2 = 44, 888, 311, 959
 
     area = {

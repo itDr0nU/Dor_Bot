@@ -10,7 +10,7 @@ CONFIRM_COUNT = 2
 
 def current_time():
     """
-    Возвращает текущее время для сообщений в терминале.
+    Returns the current time for terminal messages.
     """
     return datetime.now().strftime("%H:%M:%S")
 
@@ -24,13 +24,13 @@ def main():
     print("Для остановки нажми Ctrl+C.")
     print()
 
-    # Последнее подтверждённое состояние.
+    # Last confirmed state.
     confirmed_state = None
 
-    # Кандидат на новое состояние.
+    # Candidate for a new state.
     candidate_state = None
 
-    # Сколько раз подряд мы увидели этого кандидата.
+    # Number of consecutive matches for this candidate.
     candidate_count = 0
 
     try:
@@ -38,20 +38,20 @@ def main():
             try:
                 detected_state = get_current_state()
 
-                # Если подряд видим одно и то же состояние,
-                # увеличиваем счётчик подтверждений.
+                # If the same state is seen repeatedly,
+                # increment the confirmation counter.
                 if detected_state == candidate_state:
                     candidate_count += 1
 
                 else:
-                    # Если состояние изменилось,
-                    # начинаем считать подтверждения заново.
+                    # If the state changed,
+                    # restart confirmation counting.
                     candidate_state = detected_state
                     candidate_count = 1
 
-                # Новое состояние принимаем только после того,
-                # как увидели его несколько раз подряд.
-                # Это защищает Dor_Bot от случайных скачков UI.
+                # Accept a new state only after
+                # observing it several times consecutively.
+                # This protects Dor_Bot from transient UI jumps.
                 if (
                     candidate_count >= CONFIRM_COUNT
                     and candidate_state != confirmed_state
@@ -59,9 +59,9 @@ def main():
                     previous_state = confirmed_state
                     confirmed_state = candidate_state
 
-                        # Если подтверждено неизвестное состояние,
-                        # автоматически сохраняем screenshot и XML,
-                        # чтобы позже разобрать этот экран.
+                        # If an unknown state is confirmed,
+                        # automatically save a screenshot and XML
+                        # for later analysis of this screen.
                     if confirmed_state == "unknown":
                         print(
                             f"[{current_time()}] "
@@ -81,7 +81,7 @@ def main():
                     f"[ERROR] {error}"
                 )
 
-            # Ждём перед следующим чтением интерфейса.
+            # Wait before reading the interface again.
             time.sleep(POLL_INTERVAL)
 
     except KeyboardInterrupt:

@@ -1,4 +1,3 @@
-
 from detect_state import (
     STATE_SCHEDULE_AVAILABLE_EMPTY,
     STATE_SCHEDULE_AVAILABLE_SLOTS,
@@ -8,9 +7,8 @@ from detect_state import (
 
 def decide_retry_action(state, phase):
     """
-    Определяет безопасное действие
-    по состоянию Schedule.
-    Без ADB, кликов и ожидания.
+    Determines a safe action based on the Schedule state.
+    It does not use ADB, perform clicks, or wait.
     """
 
     if phase == "after_cooldown":

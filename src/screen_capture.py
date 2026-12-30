@@ -19,8 +19,8 @@ CAPTURES_DIR = PROJECT_ROOT / "captures"
 
 def capture_screen():
     """
-    Захватывает экран телефона из окна scrcpy
-    и приводит его к единому разрешению 1080x2340.
+    Captures the phone screen from the scrcpy window
+    and scales it to a consistent 1080x2340 resolution.
     """
 
     window = find_scrcpy_window()

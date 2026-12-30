@@ -12,10 +12,10 @@ UNKNOWN_DIR = PROJECT_ROOT / "data" / "unknown"
 
 def capture_device_screen(output_path):
     """
-    Делает screenshot непосредственно через ADB.
+    Captures a screenshot directly through ADB.
 
-    Этот способ не зависит от окна scrcpy:
-    scrcpy может быть закрыт, свёрнут или вообще не запущен.
+    This method does not depend on the scrcpy window:
+    scrcpy can be closed, minimized, or not running.
     """
 
     result = subprocess.run(
@@ -44,13 +44,13 @@ def capture_device_screen(output_path):
 
 def save_unknown_state():
     """
-    Сохраняет диагностические данные неизвестного состояния:
+    Saves diagnostic data for an unknown state:
 
-    1. Screenshot непосредственно с Android через ADB.
-    2. XML Android UI hierarchy.
+    1. A screenshot captured directly from Android through ADB.
+    2. The Android UI XML hierarchy.
 
-    PNG и XML получают одинаковую временную метку,
-    поэтому легко понять, что это один и тот же экран.
+    PNG and XML files receive the same timestamp,
+    making it easy to identify that they belong to the same screen.
     """
 
     UNKNOWN_DIR.mkdir(
@@ -70,14 +70,14 @@ def save_unknown_state():
         UNKNOWN_DIR / f"unknown_{timestamp}.xml"
     )
 
-    # Получаем screenshot прямо с телефона.
+    # Capture a screenshot directly from the phone.
     capture_device_screen(screenshot_path)
 
-    # Получаем XML текущего интерфейса Android.
+    # Capture the current Android UI XML hierarchy.
     current_xml = dump_ui()
 
-    # Создаём отдельную копию XML,
-    # относящуюся именно к этому unknown-состоянию.
+    # Create a separate copy of the XML
+    # specifically for this unknown state.
     shutil.copy2(
         current_xml,
         xml_path,

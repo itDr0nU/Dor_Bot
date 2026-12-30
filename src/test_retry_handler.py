@@ -1,4 +1,3 @@
-
 import ast
 from pathlib import Path
 
@@ -14,8 +13,8 @@ SOURCE = Path(__file__).with_name("watch_all_day.py")
 
 class TestTransformer(ast.NodeTransformer):
     def visit_Continue(self, node):
-        # В тесте выход из основного цикла
-        # заменяется явным результатом.
+        # In the test, exit from the main loop
+        # is replaced with an explicit result.
         return ast.copy_location(
             ast.Return(
                 value=ast.Constant("CONTINUE")
@@ -162,12 +161,12 @@ def run_case(name, states, expected, button=True):
         elif expected == "RETRY_FAILED":
             valid = valid and len(taps) == 1
 
-    # Проверяем, что все ожидаемые XML
-    # действительно были использованы.
+    # Verify that all expected XML files
+    # were actually used.
     valid = valid and len(queue) == 0
 
-    # Проверяем порядок событий:
-    # сначала повторный XML, затем нажатие Retry.
+    # Verify event order:
+    # first the repeated XML, then pressing Retry.
     if taps:
         event_names = [
             event[0] for event in events
@@ -235,8 +234,8 @@ def main():
     passed = 0
 
     for name, states, expected, button in cases:
-        # Все остановки в оригинальном
-        # обработчике возвращают None.
+        # All stop conditions in the original
+        # handler return None.
         actual_expected = (
             expected
             if expected == "CONTINUE"

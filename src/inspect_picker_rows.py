@@ -5,12 +5,12 @@ from dump_ui import dump_ui
 
 def inspect_picker_rows(xml_path):
     """
-    Показывает текстовые строки внутри области picker.
+    Displays text rows inside the picker area.
 
-    Нужно определить координаты:
-    - колеса даты;
-    - колеса времени;
-    - выбранной центральной строки.
+    It is used to determine the coordinates of:
+    - the date wheel;
+    - the time wheel;
+    - the selected row in the center.
     """
 
     tree = ET.parse(xml_path)
@@ -24,8 +24,8 @@ def inspect_picker_rows(xml_path):
 
         bounds = node.attrib.get("bounds", "")
 
-        # Нас интересует только нижняя часть экрана,
-        # где открыт Choose start time.
+        # We only need the lower portion of the screen,
+        # where Choose Start Time is open.
         if not bounds:
             continue
 

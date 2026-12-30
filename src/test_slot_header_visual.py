@@ -1,4 +1,3 @@
-
 import sys
 import mss
 import numpy as np
@@ -9,7 +8,7 @@ from scrcpy_window import (
     get_client_screen_rect,
 )
 
-# Android-координаты заголовка End Time
+# Android coordinates for the End Time header
 ROI = (44, 888, 311, 959)
 
 
@@ -48,8 +47,8 @@ def measure_header():
 
 def is_slot_details_visual():
     """
-    Экспериментальное распознавание Slot Details.
-    Не используется для реального бронирования.
+    Experimental Slot Details recognition.
+    Not used for real booking.
     """
     from visual_ui import get_phone_size
     from scrcpy_window import (

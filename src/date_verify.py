@@ -1,4 +1,3 @@
-
 import time
 
 import mss
@@ -18,8 +17,8 @@ def verify_selected_date_visual(
     phone_height,
 ):
     """
-    Проверяет тёмную круглую подложку
-    вокруг выбранной даты в DoorDash.
+    Checks the dark circular background
+    around the selected date in DoorDash.
     """
 
     window = find_scrcpy_window()
@@ -34,9 +33,9 @@ def verify_selected_date_visual(
     scale_x = (right - left) / phone_width
     scale_y = (bottom - top) / phone_height
 
-    # Проверяем небольшую полосу ниже центра цифры.
-    # В выбранной дате там тёмный круг,
-    # у остальных дат — белый фон.
+    # Check a small strip below the center of the number.
+    # On the selected date, this area has a dark circle;
+    # on the other dates, it has a white background.
     probe_x = android_x
     probe_y = android_y + 45
 

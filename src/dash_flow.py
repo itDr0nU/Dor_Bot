@@ -16,8 +16,8 @@ from schedule_time_picker import (
 
 def dismiss_verification_success():
     """
-    Закрывает экран успешной верификации
-    кнопкой Got it.
+    Dismisses the successful verification screen
+    using the Got it button.
     """
 
     xml_path = dump_ui()
@@ -56,14 +56,14 @@ def try_start_dash(
     perform_click=False,
 ):
     """
-    Пытается начать Dash с главного экрана.
+    Attempts to start Dash from the main screen.
 
-    По умолчанию работает безопасно:
-    кнопку находит, но не нажимает.
+    By default, it runs safely:
+    it finds the button but does not press it.
 
-    Возвращает True только если
-    кнопка Dash найдена и попытка
-    запуска допустима.
+    Returns True only if
+    the Dash button is found and the
+    start attempt is allowed.
     """
 
     state = get_current_state()

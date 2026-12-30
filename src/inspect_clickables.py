@@ -5,9 +5,9 @@ from dump_ui import dump_ui
 
 def inspect_clickables(xml_path):
     """
-    Показывает все кликабельные элементы текущего экрана.
+    Displays all clickable elements on the current screen.
 
-    Это нужно, чтобы найти реальные контейнеры:
+    This helps identify the real containers:
     - Start time
     - End Time
     - Save Dash
