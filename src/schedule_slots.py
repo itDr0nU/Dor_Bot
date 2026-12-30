@@ -392,7 +392,7 @@ def select_schedule_date(target_date, max_attempts=3):
 
         time.sleep(0.25)
 
-    # Финальная проверка.
+    # Final verification.
     xml_path = dump_ui()
 
     day = find_schedule_day(
@@ -451,7 +451,7 @@ def refresh_schedule_date(
         )
         return False
 
-    # Сначала пробуем предыдущий день.
+    # Try the previous day first.
     neighbor_date = target_date - timedelta(days=1)
 
     neighbor_day = find_schedule_day(
@@ -459,8 +459,8 @@ def refresh_schedule_date(
         neighbor_date,
     )
 
-    # Если предыдущего дня нет в текущем календаре,
-    # используем следующий.
+    # If the previous day is not in the current calendar,
+    # use the next day.
     if neighbor_day is None:
         neighbor_date = target_date + timedelta(days=1)
 
@@ -685,7 +685,7 @@ def extract_available_slots(
                 end_time,
             )
 
-            # Например:
+            # Example:
             # 11:30 PM - 12:00 AM
             if end_datetime <= start_datetime:
                 end_datetime += timedelta(
@@ -1151,9 +1151,9 @@ def open_slot(
         f"[OPEN SLOT] Tap: X={x}, Y={y}"
     )
 
-    # Быстрый путь:
-    # отправляем tap асинхронно и сразу передаём
-    # управление visual detector.
+    # Fast path:
+    # Send the tap asynchronously and immediately
+    # pass control to the visual detector.
     if not verify_open:
         try:
             subprocess.Popen(
@@ -1181,9 +1181,9 @@ def open_slot(
         )
         return True
 
-    # Обычный безопасный путь:
-    # ждём завершения ADB tap,
-    # затем отдельно подтверждаем открытие формы.
+    # Standard safe path:
+    # Wait for the ADB tap to complete,
+    # then verify that the form has opened.
     try:
         subprocess.run(
             [
@@ -1208,8 +1208,8 @@ def open_slot(
         )
         return False
 
-    # DoorDash может открыть форму
-    # с небольшой задержкой.
+    # DoorDash may open the form
+    # with a slight delay.
     for attempt in range(1, max_attempts + 1):
         time.sleep(0.5)
 
@@ -1309,8 +1309,8 @@ def open_available_slot(
         )
         return None
 
-    # После нажатия DoorDash может
-    # открыть форму не мгновенно.
+    # After the tap, DoorDash may
+    # take some time to open the form.
     for attempt in range(1, max_attempts + 1):
         time.sleep(0.5)
 

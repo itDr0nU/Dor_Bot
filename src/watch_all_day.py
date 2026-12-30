@@ -155,9 +155,9 @@ def main():
         for offset in ALL_DAY_OFFSETS
     ]
 
-    # Временно оставляем target_date,
-    # пока ниже переделываем старую логику
-    # с одной даты на обход всех дат.
+    # Temporarily retain target_date
+    # while migrating the legacy logic
+    # from a single date to multiple dates.
     target_date = target_dates[-1]
 
     print(
@@ -169,9 +169,9 @@ def main():
         )
     )
 
-    # Для ALL_DAY конкретную дату здесь не выбираем.
-    # Даты будут проверяться по очереди
-    # внутри основного цикла.
+    # Do not select a specific date here for ALL_DAY.
+    # Dates are checked sequentially
+    # within the main loop.
     print(
         "[ALL DAY] "
         f"Всего дат для проверки: {len(target_dates)}"
@@ -187,8 +187,8 @@ def main():
         "Scheduled"
     )
 
-    # Если запущены с главного экрана Dash,
-    # открываем Schedule через кнопку календаря.
+    # If launched from the main Dash screen,
+    # open Schedule using the calendar button.
     if scheduled_button is None:
         root = ET.parse(dump_ui()).getroot()
 
@@ -280,8 +280,8 @@ def main():
         str(scheduled_button["center_y"]),
     )
 
-    # Ждём, пока Scheduled действительно откроется
-    # и календарь станет доступен для выбора даты.
+    # Wait until Scheduled is fully open
+    # and the calendar is ready for date selection.
     scheduled_ready = False
 
     for attempt in range(1, 6):
@@ -360,15 +360,15 @@ def main():
             "занятых интервалов."
         )
 
-    # Временно оставляем старую переменную,
-    # пока основной цикл ещё не переделан.
+    # Temporarily retain the legacy variable
+    # until the main loop is migrated.
     occupied_slots = (
         occupied_slots_by_date[
             target_date
         ]
     )
-    # Возвращаемся обратно в Available
-    # перед запуском быстрого watcher.
+    # Return to Available
+    # before starting the fast watcher.
 
     print(
         "[ALL DAY START] "
@@ -451,9 +451,9 @@ def main():
         get_available_capture_area()
     )
 
-    # При одной дате используем соседнюю для refresh:
-    # ALL DAY 0: завтра (вчера недоступно в календаре).
-    # FAST DROP +3: предыдущий день.
+    # For single-date monitoring, use an adjacent date to refresh:
+    # ALL DAY 0: tomorrow (yesterday is unavailable).
+    # FAST DROP +3: the previous day.
     refresh_date = None
     if len(target_dates) == 1:
         refresh_date = single_date_refresh_neighbor(target_dates[0])
@@ -481,16 +481,16 @@ def main():
         )
         return
 
-    # Один MSS держим открытым постоянно.
+    # Keep a single MSS instance open.
     fast_sct = mss.MSS()
 
-    # Для каждой даты будет свой последний кадр.
+    # Maintain a separate reference frame for each date.
     # Keep one last frame for each date.
     fast_reference_frames = {}
     xml_skips_since_scan = 0
 
-    # После startup мы уже вернули календарь
-    # на первую дату.
+    # Startup has already returned the calendar
+    # to the first target date.
     current_fast_date = target_dates[0]
 
     print(
@@ -559,9 +559,9 @@ def main():
             # FAST DATE SWITCH
             # -----------------------------------------
 
-            # Если эта дата уже выбрана, простой повторный tap
-            # DoorDash не обновляет. Поэтому один раз уходим
-            # на соседнюю дату и возвращаемся.
+            # If the date is already selected, tapping it again
+            # does not refresh DoorDash. Instead, switch once
+            # to an adjacent date and then return.
             if current_fast_date == target_date:
                 neighbor_date = (
                     refresh_date
@@ -715,9 +715,9 @@ def main():
                 )
             )
 
-            # Первое посещение каждой даты:
-            # всегда выполняем XML скан,
-            # одновременно создавая эталон.
+            # On the first visit to each date:
+            # always perform an XML scan
+            # while establishing the reference frame.
             if reference_frame is None:
                 should_scan_xml = True
 
@@ -771,8 +771,8 @@ def main():
             if dark_ratio < AVAILABLE_ABNORMAL_THRESHOLD:
                 visual_state = "abnormal"
 
-                # Не разрешаем FAST SKIP XML:
-                # требуется проверка состояния ошибки.
+                # Do not allow FAST SKIP XML:
+                # the error state must be verified.
                 should_scan_xml = True
 
                 print(
@@ -781,7 +781,7 @@ def main():
                     "Требуется XML-проверка."
                 )
 
-            # Ничего визуально не изменилось:
+            # No visual changes detected:
             # skip the expensive dump_ui() call.
             if (
                 not should_scan_xml
@@ -831,12 +831,12 @@ def main():
                 "экран изменился, проверяем XML."
             )
 
-            # Старую Retry/error-логику ниже сохраняем.
+            # Retain the existing Retry and error-handling logic below.
 
-            # Ненормальное состояние экрана:
-            # loading / server error / зависший Schedule.
-            # Refresh немедленно прекращаем,
-            # чтобы не усугублять возможный rate-limit.
+            # Abnormal screen state:
+            # loading, server error, or frozen Schedule.
+            # Stop refreshing immediately
+            # to avoid aggravating a potential rate limit.
             if visual_state == "abnormal":
                 print()
                 print(
@@ -849,8 +849,8 @@ def main():
                     "Refresh временно остановлен."
                 )
 
-                # Проверяем через XML, действительно ли
-                # DoorDash показал Something went wrong / Retry.
+                # Use XML to verify whether DoorDash
+                # displayed Something went wrong / Retry.
                 retry_xml = dump_ui()
 
                 retry_state = get_state_from_xml(
@@ -879,14 +879,14 @@ def main():
                     f"{RETRY_COOLDOWN_SECONDS:.0f} сек."
                 )
 
-                # Во время cooldown вообще не трогаем
-                # Schedule и не переключаем даты.
+                # During cooldown, leave Schedule untouched
+                # and do not switch dates.
                 time.sleep(
                     RETRY_COOLDOWN_SECONDS
                 )
 
-                # После cooldown повторно проверяем
-                # фактическое состояние интерфейса.
+                # After cooldown, verify again
+                # the actual state of the interface.
                 retry_xml = dump_ui()
 
                 retry_state = get_state_from_xml(
@@ -898,8 +898,8 @@ def main():
                     f"После cooldown: {retry_state}"
                 )
 
-                # Ошибка могла исчезнуть сама.
-                # Не нажимаем Retry по старому XML.
+                # The error may have resolved on its own.
+                # Do not press Retry based on stale XML.
                 if (
                     retry_state
                     != STATE_SCHEDULE_RETRY_MODAL
@@ -946,8 +946,8 @@ def main():
                     "Retry нажата."
                 )
 
-                # Даём DoorDash время выполнить
-                # повторный запрос к Schedule.
+                # Give DoorDash time to complete
+                # another Schedule request.
                 time.sleep(2.0)
 
                 recovery_xml = dump_ui()
@@ -973,7 +973,7 @@ def main():
                         "Schedule восстановился."
                     )
 
-                    # После recovery, confirm again
+                    # After recovery, confirm again
                     # that the target date is selected.
                     if not select_schedule_date(
                         target_date
@@ -985,13 +985,13 @@ def main():
                         )
                         return
 
-                    # Создаём свежую карту календаря
-                    # для следующего refresh.
+                    # Create a fresh calendar map
+                    # for the next refresh.
                     xml_path = dump_ui()
 
 
-                    # После восстановления старые
-                    # визуальные эталоны недостоверны.
+                    # After recovery, previous
+                    # visual reference frames are unreliable.
                     fast_reference_frames.clear()
 
                     print(
@@ -1029,9 +1029,9 @@ def main():
                 )
                 return
 
-            # Если увидели карточки или визуальному
-            # кадру нельзя доверять, выполняем
-            # нормальный XML scan.
+            # If shift cards are detected or the visual
+            # frame is unreliable, perform
+            # a standard XML scan.
             if visual_state == "invalid":
                 print(
                     "[WATCH VISUAL] "
@@ -1040,7 +1040,7 @@ def main():
                 )
 
             xml_path = dump_ui()
-            # Диагностический PNG для сопоставления с XML
+            # Diagnostic PNG for comparison with XML.
             diagnostic_dir = (
                 Path(__file__).resolve().parent.parent
                 / "data" / "diagnostics"
@@ -1081,8 +1081,8 @@ def main():
                 xml_path
             )
 
-            # Обновляем эталон только после подтверждения,
-            # что Schedule находится в нормальном состоянии.
+            # Update the reference frame only after confirming
+            # that Schedule is in a normal state.
             if state in (
                 STATE_SCHEDULE_AVAILABLE_SLOTS,
                 STATE_SCHEDULE_AVAILABLE_EMPTY,
@@ -1117,9 +1117,9 @@ def main():
                         f"Scan: {cycle_elapsed:.3f} сек."
                     )
 
-                    # В monitor-only режиме только фиксируем,
-                    # что подходящие смены существуют.
-                    # Ничего не открываем и не бронирование.
+                    # In monitor-only mode, only record
+                    # the presence of suitable shifts.
+                    # Do not open or book any shifts.
                     if not PERFORM_CLICK:
                         print(
                             "[WATCH MONITOR ONLY] "
@@ -1128,7 +1128,7 @@ def main():
                         )
 
                     else:
-                        # Передаём УЖЕ СВЕЖИЙ список.
+                        # Pass the freshly retrieved shift list.
                         # book_all_work_slots does not perform
                         # a repeated first dump_ui().
                         result = book_all_work_slots(

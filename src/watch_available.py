@@ -261,10 +261,10 @@ def main():
                         )
                         break
 
-            # Ненормальное состояние экрана:
-            # loading / server error / зависший Schedule.
-            # Refresh немедленно прекращаем,
-            # чтобы не усугублять возможный rate-limit.
+            # Abnormal screen state:
+            # loading, server error, or frozen Schedule.
+            # Stop refreshing immediately
+            # to avoid aggravating a potential rate limit.
             if visual_state == "abnormal":
                 print()
                 print(
@@ -277,8 +277,8 @@ def main():
                     "Refresh временно остановлен."
                 )
 
-                # Проверяем через XML, действительно ли
-                # DoorDash показал Something went wrong / Retry.
+                # Use XML to verify whether DoorDash
+                # displayed Something went wrong / Retry.
                 retry_xml = dump_ui()
 
                 retry_state = get_state_from_xml(
@@ -307,8 +307,8 @@ def main():
                     f"{RETRY_COOLDOWN_SECONDS:.0f} сек."
                 )
 
-                # Во время cooldown вообще не трогаем
-                # Schedule и не переключаем даты.
+                # During cooldown, leave Schedule untouched
+                # and do not switch dates.
                 time.sleep(
                     RETRY_COOLDOWN_SECONDS
                 )
@@ -348,8 +348,8 @@ def main():
                     "Retry нажата."
                 )
 
-                # Даём DoorDash время выполнить
-                # повторный запрос к Schedule.
+                # Give DoorDash time to complete
+                # another Schedule request.
                 time.sleep(2.0)
 
                 recovery_xml = dump_ui()
@@ -375,8 +375,8 @@ def main():
                         "Schedule восстановился."
                     )
 
-                    # После recovery заново убеждаемся,
-                    # что выбрана именно целевая дата.
+                    # After recovery, verify again
+                    # that the target date is selected.
                     if not select_schedule_date(
                         target_date
                     ):
@@ -387,8 +387,8 @@ def main():
                         )
                         return
 
-                    # Создаём свежую карту календаря
-                    # для следующего refresh.
+                    # Create a fresh calendar map
+                    # for the next refresh.
                     xml_path = dump_ui()
 
                     print(

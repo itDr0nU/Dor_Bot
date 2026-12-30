@@ -19,7 +19,7 @@ from scrcpy_window import (
 SAVE_DASH_CENTER_X = 540
 SAVE_DASH_CENTER_Y = 2100
 
-# Для visual detector берём внутреннюю часть кнопки.
+# Use the inner area of the button for visual detection.
 SAVE_LEFT = 120
 SAVE_TOP = 2075
 SAVE_RIGHT = 960
@@ -30,23 +30,23 @@ REQUIRED_FRAMES = 2
 
 DEFAULT_TIMEOUT = 2.0
 
-# Область списка Schedule -> Available.
-# Верхние даты и вкладки не берём,
-# нижнюю навигацию Android тоже не берём.
+# Schedule -> Available list region.
+# Exclude the date selector and tabs at the top,
+# as well as the Android navigation bar at the bottom.
 AVAILABLE_LEFT = 60
 AVAILABLE_TOP = 650
 AVAILABLE_RIGHT = 1020
 AVAILABLE_BOTTOM = 1650
 AVAILABLE_CARD_THRESHOLD = 0.0155
 
-# Если значение неожиданно огромное,
-# скорее всего окно scrcpy перекрыто
-# другим окном и кадру доверять нельзя.
+# If the value is unexpectedly high,
+# the scrcpy window is likely obscured
+# by another window, making the frame unreliable.
 AVAILABLE_INVALID_THRESHOLD = 0.10
 
-# На нормальном пустом Available мы получили ~0.0135.
-# Значение около 0.0000 появлялось при зависании /
-# загрузке после слишком частых refresh.
+# A normal empty Available screen produced ~0.0135.
+# Values near 0.0000 occurred during freezing or
+# loading after excessively frequent refreshes.
 AVAILABLE_ABNORMAL_THRESHOLD = 0.005
 
 def run_adb(*args):

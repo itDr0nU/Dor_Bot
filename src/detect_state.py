@@ -74,8 +74,8 @@ SHIFT_TIME_PATTERN = re.compile(
 
 def detect_state(texts):
     """
-    Определяет текущее состояние Dasher
-    по текстам Android UI hierarchy.
+    Determines the current Dasher state
+    using text from the Android UI hierarchy.
     """
 
     normalized = {
